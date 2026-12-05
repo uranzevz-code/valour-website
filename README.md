@@ -23,6 +23,22 @@ Open `js/products.js`. Each product is one block like this:
 Copy a block, change the values, save. The notes at the top of the file explain every field.
 (An admin panel for adding products without touching code comes in a later step.)
 
+## Changing the home page photos
+
+The home page opens with three sections: Gorpcore, Old Money and Street. Each one uses a
+background photo from `images/home/`:
+
+| Section | File |
+| --- | --- |
+| Gorpcore | `images/home/gorpcore.jpg` |
+| Old Money | `images/home/old-money.jpg` |
+| Street | `images/home/street.jpg` |
+
+The files there now are plain colour placeholders. To use your own photo, upload it with exactly
+the same name (on GitHub: open `images/home`, click **Add file → Upload files**, drop the photo in,
+click **Commit changes**). Portrait photos about 1200 × 1800 px work best; keep the subject in the
+upper part, because the title and button sit at the bottom.
+
 ## Seeing it on your computer
 
 Open `index.html` in a browser, or run `python3 -m http.server` in this folder and visit http://localhost:8000.
