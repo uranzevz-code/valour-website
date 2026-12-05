@@ -37,7 +37,7 @@ background photo from `images/home/`:
 The files there now are plain colour placeholders. To use your own photo, upload it with exactly
 the same name (on GitHub: open `images/home`, click **Add file → Upload files**, drop the photo in,
 click **Commit changes**). Portrait photos about 1200 × 1800 px work best; keep the subject in the
-upper part, because the title and button sit at the bottom.
+upper part, because the title sits at the bottom.
 
 ## Seeing it on your computer
 
