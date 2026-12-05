@@ -93,7 +93,7 @@ body{margin:0;background:#EBEBE8}html{scroll-behavior:smooth}*{box-sizing:border
 /* sits low, beside the bag button; the width stops short of the button so they never touch. Below 1240px there is no room beside it, so the text sits just above it */
 @media (max-width:1239px){.hcin{padding-bottom:92px}.hctop{max-width:30em}}
 /* room for the longest sentence at each width, so first lines and piece counts line up across all three */
-@media (max-width:1355px){.hctop{--l:3}}@media (max-width:1239px){.hctop{--l:2}}@media (max-width:875px){.hctop{--l:3}}
+@media (max-width:1425px){.hctop{--l:3}}@media (max-width:1239px){.hctop{--l:2}}@media (max-width:945px){.hctop{--l:3}}
 .hcb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 20px;text-align:center}
 /* titles: thin, wide, generously spaced; the spacing opens up on hover */
 .hct{margin:0;font-size:clamp(26px,2.5vw,40px);line-height:1.1;font-weight:250;font-stretch:125%;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 16px rgba(0,0,0,.35);transition:letter-spacing 1.4s var(--e),opacity .8s var(--e)}
@@ -112,4 +112,4 @@ body{margin:0;background:#EBEBE8}html{scroll-behavior:smooth}*{box-sizing:border
 .hcat:focus-visible{outline:none}.hcat:focus-visible::after{box-shadow:inset 0 0 0 2px #F5F5F3}
 /* phones: same three side-by-side sections as desktop, scaled down to fit one screen */
 @media (max-width:760px){.hcats{height:clamp(480px,calc(100svh - 94px),760px)}.hcin{padding:16px 10px 88px}.hcin::before{height:44%}.hcb{gap:12px;padding:0 6px}.hct{font-size:clamp(10px,3.3vw,15px);letter-spacing:.1em}.hct>span{padding-left:.1em}.hct.mask{padding:8px 10px;margin:-8px -10px}.hcat:active .hct{letter-spacing:.14em}.hshop{font-size:7.5px;letter-spacing:.22em}.hcat[data-cat="old"] .hph{background-position:46% 50%!important}.hctop{max-width:none;height:calc(1.7em * (var(--l) + 1) + 8px);font-size:8px;line-height:1.7;font-stretch:87.5%;letter-spacing:.08em}}
-@media (max-width:760px){.hctop{--l:2}}@media (max-width:630px){.hctop{--l:3}}@media (max-width:465px){.hctop{--l:4}}@media (max-width:380px){.hctop{--l:5}}@media (max-width:348px){.hctop{--l:6}}
+@media (max-width:760px){.hctop{--l:2}}@media (max-width:690px){.hctop{--l:3}}@media (max-width:495px){.hctop{--l:4}}@media (max-width:415px){.hctop{--l:5}}@media (max-width:382px){.hctop{--l:6}}@media (max-width:330px){.hctop{--l:7}}
