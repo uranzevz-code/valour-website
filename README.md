@@ -45,12 +45,11 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 
 ## Putting it online
 
-The site is plain HTML, CSS and JavaScript, so any static host works. Recommended: **Vercel**
-(free, keeps this repository private, and is ready for the QPay checkout later).
+The site is hosted free on **GitHub Pages** from the `main` branch:
+https://uranzevz-code.github.io/valour-website/
 
-1. Go to vercel.com and sign in with GitHub.
-2. Click **Add New → Project**, pick `valour-website`, click **Deploy**.
-3. Every change pushed to this repository goes live automatically.
+Every change pushed to `main` goes live about a minute later. (Settings → Pages: source
+"Deploy from a branch", branch `main`, folder `/ (root)`.)
 
 ## Still to come
 
