@@ -34,7 +34,7 @@ background photo from `images/home/`:
 | Old Money | `images/home/old-money.jpg` |
 | Street | `images/home/street.jpg` |
 
-The files there now are plain colour placeholders. To use your own photo, upload it with exactly
+These are the store's own photos (added 5 Dec 2026). To change one, upload it with exactly
 the same name (on GitHub: open `images/home`, click **Add file → Upload files**, drop the photo in,
 click **Commit changes**). Portrait photos about 1200 × 1800 px work best; keep the subject in the
 upper part, because the title sits at the bottom.
