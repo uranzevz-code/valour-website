@@ -4,11 +4,9 @@
 
   var P = window.VALOUR_PRODUCTS || [];
   var TYPES = window.VALOUR_TYPES || [];
-  var DROP = window.VALOUR_DROP || [];
   var CAT = { gorp: 'Gorpcore', old: 'Old Money', street: 'Street' };
   var GEN = { uni: 'Unisex', men: 'Men', women: 'Women', acc: 'Accessories' };
   var TYPE = {}; TYPES.forEach(function (t) { TYPE[t[0]] = t[1]; });
-  var DROP_AT = Date.UTC(2026, 11, 12, 12, 0, 0); // 12 Dec 2026, 20:00 Ulaanbaatar
 
   var root = document.getElementById('top');
   var $ = function (id) { return document.getElementById(id); };
@@ -91,10 +89,6 @@
       '<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><button class="cn" data-act="open-qv" data-id="' + p.id + '">' + esc(p.name) + '</button><span style="font-size: 12px; font-weight: 500; white-space: nowrap">' + fmt(p.price) + '</span></div>' +
       '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px"><span class="mono" style="color: #6B6B68">' + esc(CAT[p.cat]) + ' · ' + esc(GEN[p.gen]) + '</span><span style="display: flex; margin-right: -6px">' + colors + '</span></div>' +
       '</div></article>';
-  }
-
-  function renderDrop() {
-    $('dropRow').innerHTML = DROP.map(function (id) { return cardHTML(find(id)); }).join('');
   }
 
   var CATS = [['all', 'All'], ['gorp', 'Gorpcore'], ['old', 'Old Money'], ['street', 'Street']];
@@ -296,24 +290,12 @@
     updateHeader();
   }, { passive: true });
 
-  /* ---------- countdown ---------- */
-  function tick() {
-    var left = Math.max(0, DROP_AT - Date.now());
-    var pad = function (v) { return (v < 10 ? '0' : '') + v; };
-    $('cdD').textContent = pad(Math.floor(left / 864e5));
-    $('cdH').textContent = pad(Math.floor(left / 36e5) % 24);
-    $('cdM').textContent = pad(Math.floor(left / 6e4) % 60);
-    $('cdS').textContent = pad(Math.floor(left / 1e3) % 60);
-    $('cdTimer').hidden = left <= 0;
-    $('cdLive').hidden = left > 0;
-  }
-
   /* ---------- menu preview on hover ---------- */
-  var PV = [['Drop 005 — Altitude', '4 new pieces'], ['Gorpcore', ''], ['Old Money — Timeless style', ''], ['Street style', ''], ['Accessories', ''], ['About Valour', 'Ulaanbaatar']];
+  var PV = [['Shop all', ''], ['Gorpcore', ''], ['Old Money — Timeless style', ''], ['Street style', ''], ['Accessories', ''], ['About Valour', 'Ulaanbaatar']];
   function menuHover(i) {
     if (s.hov === i) return; s.hov = i;
     Array.prototype.forEach.call($('mpc').querySelectorAll('img'), function (im, k) { im.className = k === i ? 'on' : ''; });
-    var counts = [null, count(function (p) { return p.cat === 'gorp'; }), count(function (p) { return p.cat === 'old'; }), count(function (p) { return p.cat === 'street'; }), count(function (p) { return p.gen === 'acc'; })];
+    var counts = [P.length, count(function (p) { return p.cat === 'gorp'; }), count(function (p) { return p.cat === 'old'; }), count(function (p) { return p.cat === 'street'; }), count(function (p) { return p.gen === 'acc'; })];
     $('pvCap').textContent = PV[i][0];
     $('pvCount').textContent = PV[i][1] || (counts[i] + ' pieces');
   }
@@ -325,25 +307,6 @@
   function menuDelays() {
     Array.prototype.forEach.call(document.querySelectorAll('.mi'), function (a, i) { a.style.transitionDelay = s.menu ? (0.32 + i * 0.06).toFixed(2) + 's' : '0s'; });
   }
-
-  /* ---------- newsletter ---------- */
-  var nshk = 0;
-  $('newsForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var email = ($('nl-email').value || '').trim();
-    var err = '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) err = 'Enter a valid email address';
-    else if (!$('nl-consent').checked) err = 'Tick the box to join the list';
-    var form = $('newsForm');
-    if (err) {
-      $('newsErr').textContent = err; $('newsErr').hidden = false;
-      nshk++; form.classList.remove('shA', 'shB'); void form.offsetWidth; form.classList.add(nshk % 2 ? 'shA' : 'shB');
-      return;
-    }
-    form.hidden = true; $('newsDone').hidden = false;
-  });
-  $('nl-email').addEventListener('input', function () { $('newsErr').hidden = true; });
-  $('nl-consent').addEventListener('change', function () { $('newsErr').hidden = true; });
 
   /* ---------- text bindings ---------- */
   function bind(key, val) {
@@ -392,7 +355,6 @@
   bind('cnt-old', count(function (p) { return p.cat === 'old'; }));
   bind('cnt-street', count(function (p) { return p.cat === 'street'; }));
   bind('cnt-acc', count(function (p) { return p.gen === 'acc'; }));
-  buildTabs(); renderDrop(); renderShop(); renderBag(); tick();
-  setInterval(tick, 1000);
+  buildTabs(); renderShop(); renderBag();
   sync();
 })();

@@ -20,8 +20,6 @@
     desc    description shown in the product panel
 */
 
-var VALOUR_DROP = ['g1', 'o1', 's1', 'g3']; // products shown in the "New drop" row
-
 var VALOUR_TYPES = [
   ['tops', 'Tops', 'Tees · Hoodies · Knitwear'],
   ['jackets', 'Jackets', 'Shells · Puffers · Coats'],
