@@ -4,6 +4,7 @@
 
   var P = window.VALOUR_PRODUCTS || [];
   var TYPES = window.VALOUR_TYPES || [];
+  var FEATURED = window.VALOUR_FEATURED || [];
   var CAT = { gorp: 'Gorpcore', old: 'Old Money', street: 'Street' };
   var GEN = { uni: 'Unisex', men: 'Men', women: 'Women', acc: 'Accessories' };
   var TYPE = {}; TYPES.forEach(function (t) { TYPE[t[0]] = t[1]; });
@@ -67,6 +68,7 @@
   function nav(id, cat, gen, type) {
     var wasOpen = s.menu || s.qv || s.bagOpen || s.cs;
     s.menu = false; s.bagOpen = false; s.qv = false; s.cs = false;
+    if (id === 'shop') $('shop').hidden = false;
     if (cat) { s.fCat = cat; s.fGen = gen || 'all'; s.fType = type || 'all'; s.tick++; renderShop(); }
     sync();
     scrollToId(id, wasOpen ? 520 : 0);
@@ -90,6 +92,31 @@
       '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px"><span class="mono" style="color: #6B6B68">' + esc(CAT[p.cat]) + ' · ' + esc(GEN[p.gen]) + '</span><span style="display: flex; margin-right: -6px">' + colors + '</span></div>' +
       '</div></article>';
   }
+
+  /* ---------- home rows: featured + a few pieces from each wardrobe, swiped sideways ---------- */
+  function renderRails() {
+    var feat = [];
+    FEATURED.forEach(function (id) { P.forEach(function (p) { if (p.id === id) feat.push(p); }); });
+    if (!feat.length) feat = P.filter(function (p) { return p.badge === 'New'; });
+    $('rail-feat').innerHTML = feat.map(cardHTML).join('');
+    ['gorp', 'old', 'street'].forEach(function (c) {
+      var items = P.filter(function (p) { return p.cat === c; });
+      $('rail-' + c).innerHTML = items.slice(0, 8).map(cardHTML).join('') +
+        '<a class="rmore" href="#shop" data-act="shop" data-cat="' + c + '" data-gen="all"><span class="mono">' + items.length + ' pieces</span><span class="rmn">View all<br>' + esc(CAT[c]) + '</span>' + ARROW + '</a>';
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.rail'), function (r) {
+      r.addEventListener('scroll', function () { railEnds(r); }, { passive: true });
+    });
+    railsEnds();
+  }
+  function railEnds(r) {
+    var b = r.parentNode.querySelectorAll('.rbtn');
+    if (b.length < 2) return;
+    b[0].disabled = r.scrollLeft <= 2;
+    b[1].disabled = r.scrollLeft >= r.scrollWidth - r.clientWidth - 2;
+  }
+  function railsEnds() { Array.prototype.forEach.call(document.querySelectorAll('.rail'), railEnds); }
+  window.addEventListener('resize', railsEnds);
 
   var CATS = [['all', 'All'], ['gorp', 'Gorpcore'], ['old', 'Old Money'], ['street', 'Street']];
   var GENS = [['all', 'All'], ['men', 'Men'], ['women', 'Women'], ['acc', 'Accessories']];
@@ -328,6 +355,7 @@
       case 'cs-back': pickerStep(1); break;
       case 'cs-all': nav('shop', s.csCat, 'all', 'all'); break;
       case 'cs-type': nav('shop', s.csCat, s.csGen, d.type); break;
+      case 'rail': var rl = el.closest('.rblock').querySelector('.rail'); rl.scrollBy({ left: (+d.d) * rl.clientWidth * 0.75, behavior: 'smooth' }); break;
       case 'clear-type': s.fType = 'all'; s.tick++; renderShop(); break;
       case 'tab-cat': setCat(d.cat); break;
       case 'tab-gen': if (s.fGen !== d.gen) { s.fGen = d.gen; s.tick++; renderShop(); } break;
@@ -355,6 +383,6 @@
   bind('cnt-old', count(function (p) { return p.cat === 'old'; }));
   bind('cnt-street', count(function (p) { return p.cat === 'street'; }));
   bind('cnt-acc', count(function (p) { return p.gen === 'acc'; }));
-  buildTabs(); renderShop(); renderBag();
+  buildTabs(); renderRails(); renderShop(); renderBag();
   sync();
 })();

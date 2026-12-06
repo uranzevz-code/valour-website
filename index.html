@@ -64,62 +64,34 @@
 </a>
 </section>
 
-<div aria-hidden="true" style="overflow: hidden; padding: 30px 0; border-top: 1px solid rgba(14,14,14,.08); border-bottom: 1px solid rgba(14,14,14,.08)">
-<div class="mq2"><span class="bw">Gorpcore</span><span class="bd"></span><span class="bs">Old Money</span><span class="bd"></span><span class="bo">Street</span><span class="bd"></span><span class="bw">Gorpcore</span><span class="bd"></span><span class="bs">Old Money</span><span class="bd"></span><span class="bo">Street</span><span class="bd"></span></div>
-</div>
-
-<section id="wardrobes" class="sec">
+<!-- Featured pieces, then a short row for each wardrobe. Every row swipes sideways. -->
+<section id="picks" class="rails" aria-label="Featured and wardrobes">
 <div class="wrap">
-<div class="two rv">
-<div>
-<div class="mono" style="color: #6B6B68">(01) — The wardrobes</div>
-<h2 class="serif" style="margin: 22px 0 0; font-size: clamp(44px, 5.4vw, 88px); line-height: .95; letter-spacing: -.02em">Three ways to dress.<br><em>One name.</em></h2>
+<div class="rblock">
+<div class="rhead"><h2 class="rtitle">Featured</h2><div class="rnav"><button class="rbtn" data-act="rail" data-d="-1" aria-label="Previous" disabled><svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M14 5H1M5 1L1 5l4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rbtn" data-act="rail" data-d="1" aria-label="Next"><svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div class="rail" id="rail-feat"></div>
 </div>
-<p style="align-self: end; justify-self: end; margin: 0; max-width: 420px; font-size: 15px; line-height: 1.65; color: #4A4A47">Shop by the way you dress. Every wardrobe carries men’s, women’s and accessories — carefully edited, not endless racks.</p>
+<div class="rblock">
+<div class="rhead"><h2 class="rtitle">Gorpcore</h2><div class="rnav"><a class="cap lnk rall" href="#shop" data-act="shop" data-cat="gorp" data-gen="all">View all (<span data-bind="cnt-gorp"></span>)</a><button class="rbtn" data-act="rail" data-d="-1" aria-label="Previous" disabled><svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M14 5H1M5 1L1 5l4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rbtn" data-act="rail" data-d="1" aria-label="Next"><svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div class="rail" id="rail-gorp"></div>
 </div>
-<div class="tiles" style="margin-top: 64px">
-<div class="tile topo">
-<div class="tg"><img class="gsh" src="images/products/shell-3.svg" alt=""></div>
-<div class="tin">
-<div style="display: flex; justify-content: space-between; color: #5E5E5B"><span class="mono">01 — Outdoor / technical</span><span class="mono"><span data-bind="cnt-gorp"></span> pieces</span></div>
-<h3 style="margin: 16px 0 0; font-size: clamp(30px, 2.7vw, 42px); line-height: 1; font-weight: 600; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em"><a class="stretch" href="#shop" data-act="pick-cat" data-cat="gorp">Gorpcore</a><svg class="tarr" width="22" height="14" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></h3>
-<div class="tb">
-<p class="serif" style="margin: 0 0 18px; max-width: 300px; font-size: 22px; line-height: 1.18">Technical layers for the mountain and the commute.</p>
-<div class="subs"><button class="sub cap" data-act="pick-cat" data-cat="gorp" data-gen="men">Men</button><button class="sub cap" data-act="pick-cat" data-cat="gorp" data-gen="women">Women</button><button class="sub cap" data-act="shop" data-cat="gorp" data-gen="acc">Accessories</button></div>
+<div class="rblock">
+<div class="rhead"><h2 class="rtitle">Old Money</h2><div class="rnav"><a class="cap lnk rall" href="#shop" data-act="shop" data-cat="old" data-gen="all">View all (<span data-bind="cnt-old"></span>)</a><button class="rbtn" data-act="rail" data-d="-1" aria-label="Previous" disabled><svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M14 5H1M5 1L1 5l4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rbtn" data-act="rail" data-d="1" aria-label="Next"><svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div class="rail" id="rail-old"></div>
 </div>
-</div>
-</div>
-<div class="tile" style="background: repeating-linear-gradient(90deg, rgba(74,60,40,.07) 0 1px, transparent 1px 16px), linear-gradient(170deg, #F3EFE7 0%, #E4DDD0 100%)">
-<div class="tg"><img class="gsh" src="images/products/cable-1.svg" alt=""></div>
-<div class="tin">
-<div style="display: flex; justify-content: space-between; color: #6B6355"><span class="mono">02 — Timeless style</span><span class="mono"><span data-bind="cnt-old"></span> pieces</span></div>
-<h3 class="serif" style="margin: 12px 0 0; font-size: clamp(42px, 3.6vw, 58px); line-height: 1; font-style: italic; letter-spacing: -.01em"><a class="stretch" href="#shop" data-act="pick-cat" data-cat="old">Old Money</a><svg class="tarr" width="22" height="14" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></h3>
-<div class="tb">
-<p class="serif" style="margin: 0 0 18px; max-width: 300px; font-size: 22px; line-height: 1.18">Quiet knitwear and tailoring that never dates.</p>
-<div class="subs"><button class="sub cap" data-act="pick-cat" data-cat="old" data-gen="men">Men</button><button class="sub cap" data-act="pick-cat" data-cat="old" data-gen="women">Women</button><button class="sub cap" data-act="shop" data-cat="old" data-gen="acc">Accessories</button></div>
-</div>
-</div>
-</div>
-<div class="tile" style="background: radial-gradient(rgba(14,14,14,.09) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(160deg, #FAFAFA 0%, #CFCFCC 36%, #F4F4F2 52%, #BEBEBB 78%, #E8E8E6 100%)">
-<div class="tg"><img class="gsh" src="images/products/hoodie-1.svg" alt=""></div>
-<div class="tin">
-<div style="display: flex; justify-content: space-between; color: #5E5E5B"><span class="mono">03 — Street style</span><span class="mono"><span data-bind="cnt-street"></span> pieces</span></div>
-<h3 style="margin: 16px 0 0; font-size: clamp(30px, 2.7vw, 42px); line-height: 1; font-weight: 800; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em"><a class="stretch" href="#shop" data-act="pick-cat" data-cat="street">Street</a><svg class="tarr" width="22" height="14" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></h3>
-<div class="tb">
-<p class="serif" style="margin: 0 0 18px; max-width: 300px; font-size: 22px; line-height: 1.18">Heavyweight basics and loud graphics, built to be lived in.</p>
-<div class="subs"><button class="sub cap" data-act="pick-cat" data-cat="street" data-gen="men">Men</button><button class="sub cap" data-act="pick-cat" data-cat="street" data-gen="women">Women</button><button class="sub cap" data-act="shop" data-cat="street" data-gen="acc">Accessories</button></div>
-</div>
-</div>
-</div>
+<div class="rblock">
+<div class="rhead"><h2 class="rtitle">Street</h2><div class="rnav"><a class="cap lnk rall" href="#shop" data-act="shop" data-cat="street" data-gen="all">View all (<span data-bind="cnt-street"></span>)</a><button class="rbtn" data-act="rail" data-d="-1" aria-label="Previous" disabled><svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M14 5H1M5 1L1 5l4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rbtn" data-act="rail" data-d="1" aria-label="Next"><svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div class="rail" id="rail-street"></div>
 </div>
 </div>
 </section>
 
-<section id="shop" class="sec" style="padding-top: 40px">
+<!-- The full store stays hidden until a customer picks a wardrobe, a clothing type or "Shop all" -->
+<section id="shop" class="sec" style="padding-top: 40px" hidden>
 <div class="wrap">
 <div class="shead rv">
 <div>
-<div class="mono" style="color: #6B6B68">(02) — The store</div>
+<div class="mono" style="color: #6B6B68">The store</div>
 <h2 class="serif" style="margin: 18px 0 0; font-size: clamp(44px, 5.4vw, 88px); line-height: .95; letter-spacing: -.02em">The Store <span class="mono" style="font-size: 12px; vertical-align: top; position: relative; top: .5em; color: #6B6B68">(<span data-bind="shopCount"></span>)</span></h2>
 </div>
 <div class="filters">
@@ -137,7 +109,7 @@
 <div class="wrap">
 <div class="two">
 <div class="rv">
-<div class="mono" style="color: #6B6B68">(03) — About the store</div>
+<div class="mono" style="color: #6B6B68">About the store</div>
 <h2 class="serif" style="margin: 22px 0 0; font-size: clamp(38px, 4.4vw, 70px); line-height: 1.02; letter-spacing: -.015em">Valour is an Ulaanbaatar store for people who dress with intent. <em style="color: #8A8A86">Courage, worn well.</em></h2>
 </div>
 <div class="rv" style="align-self: end">

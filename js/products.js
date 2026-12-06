@@ -20,6 +20,9 @@
     desc    description shown in the product panel
 */
 
+// Products shown in the "Featured" row on the home page, in this order (use the ids below).
+var VALOUR_FEATURED = ['g1', 'o1', 's1', 'g3', 'o4', 's3'];
+
 var VALOUR_TYPES = [
   ['tops', 'Tops', 'Tees · Hoodies · Knitwear'],
   ['jackets', 'Jackets', 'Shells · Puffers · Coats'],
