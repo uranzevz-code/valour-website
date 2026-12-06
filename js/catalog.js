@@ -1,4 +1,5 @@
-/* Product data copied from the original site. Edit here to change products. */
+/* Product data copied from the original site. Edit here to change products.
+   Each product's "style" puts it in a category (gorpcore, old-money or street). */
 window.VALOUR_CATALOG = {
  "products": [
   {
@@ -20,7 +21,10 @@ window.VALOUR_CATALOG = {
    "isNew": true,
    "isFeatured": true,
    "inLiveDrop": false,
-   "style": null,
+   "style": {
+    "slug": "old-money",
+    "name": "Old Money"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -134,7 +138,10 @@ window.VALOUR_CATALOG = {
    "isNew": true,
    "isFeatured": false,
    "inLiveDrop": true,
-   "style": null,
+   "style": {
+    "slug": "street",
+    "name": "Street"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -286,7 +293,10 @@ window.VALOUR_CATALOG = {
    "isNew": true,
    "isFeatured": true,
    "inLiveDrop": true,
-   "style": null,
+   "style": {
+    "slug": "gorpcore",
+    "name": "Gorpcore"
+   },
    "subcategory": null,
    "ratingAvg": 4.5,
    "ratingCount": 2,
@@ -497,7 +507,10 @@ window.VALOUR_CATALOG = {
    "isNew": false,
    "isFeatured": false,
    "inLiveDrop": false,
-   "style": null,
+   "style": {
+    "slug": "gorpcore",
+    "name": "Gorpcore"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -708,7 +721,10 @@ window.VALOUR_CATALOG = {
    "isNew": false,
    "isFeatured": true,
    "inLiveDrop": true,
-   "style": null,
+   "style": {
+    "slug": "gorpcore",
+    "name": "Gorpcore"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -919,7 +935,10 @@ window.VALOUR_CATALOG = {
    "isNew": false,
    "isFeatured": false,
    "inLiveDrop": false,
-   "style": null,
+   "style": {
+    "slug": "gorpcore",
+    "name": "Gorpcore"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -1046,7 +1065,10 @@ window.VALOUR_CATALOG = {
    "isNew": true,
    "isFeatured": true,
    "inLiveDrop": true,
-   "style": null,
+   "style": {
+    "slug": "old-money",
+    "name": "Old Money"
+   },
    "subcategory": null,
    "ratingAvg": 5,
    "ratingCount": 1,
@@ -1257,7 +1279,10 @@ window.VALOUR_CATALOG = {
    "isNew": false,
    "isFeatured": false,
    "inLiveDrop": false,
-   "style": null,
+   "style": {
+    "slug": "old-money",
+    "name": "Old Money"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -1468,7 +1493,10 @@ window.VALOUR_CATALOG = {
    "isNew": false,
    "isFeatured": false,
    "inLiveDrop": false,
-   "style": null,
+   "style": {
+    "slug": "old-money",
+    "name": "Old Money"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -1679,7 +1707,10 @@ window.VALOUR_CATALOG = {
    "isNew": false,
    "isFeatured": false,
    "inLiveDrop": false,
-   "style": null,
+   "style": {
+    "slug": "old-money",
+    "name": "Old Money"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -1946,7 +1977,10 @@ window.VALOUR_CATALOG = {
    "isNew": true,
    "isFeatured": true,
    "inLiveDrop": true,
-   "style": null,
+   "style": {
+    "slug": "street",
+    "name": "Street"
+   },
    "subcategory": null,
    "ratingAvg": 5,
    "ratingCount": 2,
@@ -2157,7 +2191,10 @@ window.VALOUR_CATALOG = {
    "isNew": false,
    "isFeatured": false,
    "inLiveDrop": false,
-   "style": null,
+   "style": {
+    "slug": "street",
+    "name": "Street"
+   },
    "subcategory": null,
    "ratingAvg": 4,
    "ratingCount": 1,
@@ -2368,7 +2405,10 @@ window.VALOUR_CATALOG = {
    "isNew": false,
    "isFeatured": false,
    "inLiveDrop": false,
-   "style": null,
+   "style": {
+    "slug": "street",
+    "name": "Street"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -2579,7 +2619,10 @@ window.VALOUR_CATALOG = {
    "isNew": false,
    "isFeatured": false,
    "inLiveDrop": false,
-   "style": null,
+   "style": {
+    "slug": "street",
+    "name": "Street"
+   },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -2690,19 +2733,27 @@ window.VALOUR_CATALOG = {
  ],
  "styles": [
   {
+   "slug": "gorpcore",
+   "name": "Gorpcore",
+   "description": "Гадаа, уулын аялалд зориулсан, цаг агаараас хамгаалах хувцас хэрэглэл.",
+   "imageUrl": "images/home/gorpcore.jpg",
+   "productCount": 4,
+   "subcategories": []
+  },
+  {
    "slug": "old-money",
-   "name": "OLD MONEY",
-   "description": "for good looking",
-   "imageUrl": "images/cdn/lka8czwpgzdpviojhtl9.jpg",
-   "productCount": 0,
+   "name": "Old Money",
+   "description": "Ажил, арга хэмжээнд зориулсан сонгодог хэв маягийн хувцас хэрэглэл.",
+   "imageUrl": "images/home/old-money.jpg",
+   "productCount": 5,
    "subcategories": []
   },
   {
    "slug": "street",
    "name": "Street",
-   "description": "for boys",
-   "imageUrl": null,
-   "productCount": 0,
+   "description": "Өдөр тутамд өмсөх чөлөөтэй, тухтай хувцас хэрэглэл.",
+   "imageUrl": "images/home/street.jpg",
+   "productCount": 5,
    "subcategories": []
   }
  ],
@@ -2732,3 +2783,6 @@ window.VALOUR_CATALOG = {
   "releaseAt": "2026-12-12T12:00:00.000Z"
  }
 };
+
+/* Pieces shown in the home page Featured row, in this order (product slugs). */
+window.VALOUR_FEATURED = ["alpine-shell-jacket", "cable-knit-crewneck", "heavyweight-hoodie", "cropped-down-puffer", "penny-loafer", "baggy-denim"];

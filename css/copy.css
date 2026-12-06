@@ -1,1 +1,86 @@
 /* Extra styles for the static copy. The original styles are in valour.css. */
+
+/* ================= Home: three category sections (from the earlier Valour version) ================= */
+.hcats{display:flex;gap:0;height:clamp(560px,calc(100svh - 110px),880px);background:#1C1C1C}
+/* barely-there divider between sections */
+.hcat+.hcat::after{box-shadow:inset 1px 0 0 rgba(245,245,243,.08)}
+.hcat{position:relative;display:block;flex:1 1 0;min-width:0;overflow:hidden;cursor:pointer;background:#2E3135;color:#F5F5F3;animation:hreveal 1.3s var(--ease-io) backwards}
+/* load: the three photos wipe up one after another, then each title rises out of a mask */
+@keyframes hreveal{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.hcat:nth-child(3),.hcat:nth-child(3) .hph{animation-delay:.12s}.hcat:nth-child(4),.hcat:nth-child(4) .hph{animation-delay:.24s}
+.hph{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;animation:hzoom 2.6s var(--ease-editorial) backwards;transition:transform 1.8s var(--ease-editorial),filter 1.1s var(--ease-editorial);will-change:transform,filter}
+@keyframes hzoom{from{transform:scale(1.18)}to{transform:none}}
+.hcat::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,14,14,.18) 0%,rgba(14,14,14,.2) 40%,rgba(14,14,14,.2) 60%,rgba(14,14,14,.4) 100%)}
+.hcin{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 28px 30px}
+/* black fade at the bottom of each section, behind the description */
+.hcin::before{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.62) 32%,rgba(0,0,0,.22) 68%,rgba(0,0,0,0) 100%)}
+.hcat+.hcat .hcin::before{box-shadow:inset 1px 0 0 rgba(245,245,243,.05)}
+/* description: one Mongolian sentence in thin wide caps (Roboto Flex, because Archivo has no Cyrillic letters); every line starts and ends at the same height in all three */
+.hctop{--l:2;position:relative;z-index:1;display:flex;flex-direction:column;font-family:'Roboto Flex',Archivo,sans-serif;height:calc(1.8em * (var(--l) + 1) + 8px);max-width:min(30em,calc(100% - 160px));font-size:9px;line-height:1.8;font-weight:300;font-stretch:125%;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,245,243,.74)}
+.hcd{margin:0}
+.hcn{margin-top:auto;color:rgba(245,245,243,.44)}
+/* below 1240px the line length is capped so the line breaks (and the --l heights below) stay as tuned */
+@media (max-width:1239px){.hctop{max-width:30em}}
+/* room for the longest sentence at each width, so first lines and piece counts line up across all three */
+@media (max-width:1425px){.hctop{--l:3}}@media (max-width:1239px){.hctop{--l:2}}@media (max-width:945px){.hctop{--l:3}}
+.hcb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 20px;text-align:center}
+/* titles: thin, wide, generously spaced; the spacing opens up on hover */
+.hct{margin:0;font-size:clamp(26px,2.5vw,40px);line-height:1.1;font-weight:250;font-stretch:125%;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 16px rgba(0,0,0,.35);transition:letter-spacing 1.4s var(--ease-editorial),opacity .8s var(--ease-editorial)}
+.hct>span{padding-left:.16em}
+.hct.mask{padding:18px 22px;margin:-18px -22px}
+.hcat:hover .hct,.hcat:focus-visible .hct,.hcat:active .hct{letter-spacing:.24em}
+.hshop{position:relative;font-size:9.5px;font-weight:300;font-stretch:125%;letter-spacing:.3em;text-transform:uppercase;padding-left:.3em;text-shadow:0 1px 14px rgba(0,0,0,.4);padding-bottom:6px;opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease-editorial),transform 1s var(--ease-editorial)}
+.hshop::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transition:transform .9s var(--ease-editorial)}
+.hcat:hover .hshop,.hcat:focus-visible .hshop,.hcat:active .hshop{opacity:1;transform:none;transition-delay:.08s}
+.hcat:hover .hshop::after,.hcat:focus-visible .hshop::after,.hcat:active .hshop::after{transform:scaleX(1);transition-delay:.3s}
+/* hover (or keyboard focus, or a finger pressing): photo softly blurs and slowly grows */
+@media (hover:hover){.hcat:hover .hph{transform:scale(1.08);filter:blur(7px)}
+/* spotlight: the other two sections dim and lose colour while one is hovered */
+.hcats:hover .hcat:not(:hover) .hph{filter:grayscale(.7) brightness(.6)}.hcats:hover .hcat:not(:hover) .hct{opacity:.55}}
+.hcat:focus-visible .hph,.hcat:active .hph{transform:scale(1.08);filter:blur(7px)}
+.hcat:focus-visible{outline:none}.hcat:focus-visible::after{box-shadow:inset 0 0 0 2px #F5F5F3}
+/* phones: same three side-by-side sections as desktop, scaled down to fit one screen */
+@media (max-width:760px){.hcats{height:clamp(480px,calc(100svh - 94px),760px)}.hcin{padding:16px 10px 26px}.hcin::before{height:44%}.hcb{gap:12px;padding:0 6px}.hct{font-size:clamp(10px,3.3vw,15px);letter-spacing:.1em}.hct>span{padding-left:.1em}.hct.mask{padding:8px 10px;margin:-8px -10px}.hcat:active .hct{letter-spacing:.14em}.hshop{font-size:7.5px;letter-spacing:.22em}.hcat[data-cat="old"] .hph{background-position:46% 50%!important}.hctop{max-width:none;height:calc(1.7em * (var(--l) + 1) + 8px);font-size:8px;line-height:1.7;font-stretch:87.5%;letter-spacing:.08em}}
+@media (max-width:760px){.hctop{--l:2}}@media (max-width:690px){.hctop{--l:3}}@media (max-width:495px){.hctop{--l:4}}@media (max-width:415px){.hctop{--l:5}}@media (max-width:382px){.hctop{--l:6}}@media (max-width:330px){.hctop{--l:7}}
+
+/* ================= Home: swipe rows (Featured + one per category) ================= */
+/* home rows: featured + a few pieces per wardrobe; each row swipes sideways with a peek of the next piece */
+.rails{padding:110px 0 100px}
+.rblock+.rblock{margin-top:88px}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.rtitle{margin:0;font-size:clamp(14px,1.2vw,17px);line-height:1.2;font-weight:300;font-stretch:125%;letter-spacing:.16em;text-transform:uppercase}
+.rnav{display:flex;align-items:center;gap:8px}.rall{margin-right:16px;white-space:nowrap}
+.rbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(14,14,14,.16);transition:background-color .5s var(--ease-editorial),color .5s var(--ease-editorial),opacity .4s}
+.rbtn:hover:not(:disabled){background:#0E0E0E;color:#F5F5F3}.rbtn:disabled{opacity:.28;cursor:default}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px) / 4.3);gap:12px;align-items:start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 48px;margin:0 -48px;padding:0 48px 6px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}.rail>*{scroll-snap-align:start}
+.rmore{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;aspect-ratio:4/5;padding:26px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(14,14,14,.12);transition:background-color .6s var(--ease-editorial),color .6s var(--ease-editorial)}
+.rmore .mono{margin-bottom:auto;color:#6B6B68}.rmn{font-size:clamp(17px,1.5vw,22px);line-height:1.25;font-weight:300;font-stretch:125%;letter-spacing:.1em;text-transform:uppercase}
+.rmore svg{transition:transform .8s var(--ease-editorial)}
+@media (hover:hover){.rmore:hover{background:#0E0E0E;color:#F5F5F3}.rmore:hover .mono{color:inherit}.rmore:hover svg{transform:translateX(8px)}}
+@media (hover:none){.rbtn{display:none}}
+@media (max-width:1024px){.rail{grid-auto-columns:calc((100% - 24px) / 3.3);scroll-padding:0 28px;margin:0 -28px;padding:0 28px 6px}}
+@media (max-width:760px){.rails{padding:64px 0 56px}.rblock+.rblock{margin-top:52px}.rhead{margin-bottom:16px}.rbtn{display:none}.rall{margin-right:0}.rail{grid-auto-columns:min(64%,300px);gap:10px;scroll-padding:0 18px;margin:0 -18px;padding:0 18px 6px}.rmore{padding:18px}}
+.rails-top{padding-bottom:110px}
+.rails-cats{padding-top:110px}
+.rail>.card{animation:none}
+.rblock{scroll-margin-top:96px}
+@media (max-width:760px){.rails-top{padding-bottom:64px}.rails-cats{padding-top:64px}}
+
+/* ================= Home: welcome note in Mongolian ================= */
+.guide{padding:120px 0;background:var(--bg-elevated);border-top:1px solid var(--border-hairline);border-bottom:1px solid var(--border-hairline)}
+.gd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 80px;align-items:start}
+.gd-eye{margin:0;font-family:'Roboto Flex',var(--font-sans-stack);font-size:10px;font-weight:400;font-stretch:125%;letter-spacing:.22em;text-transform:uppercase;color:var(--text-muted)}
+.gd-title{margin:26px 0 0;font-family:'Roboto Flex',var(--font-sans-stack);font-size:clamp(30px,3.4vw,52px);line-height:1.12;font-weight:250;font-stretch:112%;letter-spacing:-.01em;color:var(--text-primary)}
+.gd-body{max-width:560px;justify-self:end;padding-top:8px}
+.gd-body p{margin:0;font-size:16px;line-height:1.75;color:var(--text-secondary)}
+.gd-body p+p{margin-top:18px}
+.gd-list{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--border-hairline)}
+.gd-list li{border-bottom:1px solid var(--border-hairline)}
+.gd-list a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:18px 0;transition:padding .7s var(--ease-editorial)}
+.gd-n{font-family:var(--font-mono-stack);font-size:10.5px;letter-spacing:.07em;color:var(--text-faint)}
+.gd-c{font-size:12px;font-weight:500;font-stretch:125%;letter-spacing:.16em;text-transform:uppercase}
+.gd-d{font-family:'Roboto Flex',var(--font-sans-stack);font-size:13px;font-weight:300;color:var(--text-muted)}
+@media (hover:hover){.gd-list a:hover{padding-left:10px}.gd-list a:hover .gd-c{color:var(--text-primary)}}
+@media (max-width:900px){.gd{grid-template-columns:minmax(0,1fr);gap:30px}.gd-body{justify-self:start}}
+@media (max-width:760px){.guide{padding:72px 0}.gd-title{font-size:30px}.gd-body p{font-size:15px}.gd-list{margin-top:30px}.gd-list a{grid-template-columns:36px minmax(0,1fr) auto;padding:16px 0}.gd-d{font-size:12px}}

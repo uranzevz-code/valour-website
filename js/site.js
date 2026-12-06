@@ -202,6 +202,25 @@
     });
   });
   menuItems.push({ go: function () { goToSection('about'); }, caption: 'About Valour', count: 'Ulaanbaatar', preview: firstImage(P.slice(1)) });
+  menuItems.forEach(function (it, i) {
+    it.label = i === 0 ? 'Shop all' : i === menuItems.length - 1 ? 'About' : it.caption;
+    it.mc = i === 0 ? '(' + P.length + ')' : i === menuItems.length - 1 ? '' : '(' + STYLES[i - 1].productCount + ')';
+  });
+  // the menu and the footer's Shop column list the categories from js/catalog.js
+  (function renderNav() {
+    var nav = menu && $('.mnav', menu);
+    if (nav) nav.innerHTML = menuItems.map(function (it, i) {
+      return '<button type="button" class="mi" style="transition-delay:0s"><span class="mono mn">' + String(i + 1).padStart(2, '0') + '</span><span class="mt">' + esc(it.label) + '</span><span class="mono mc">' + esc(it.mc) + '</span></button>';
+    }).join('');
+    var mpc = menu && $('.mpc', menu);
+    if (mpc) mpc.innerHTML = menuItems.filter(function (it) { return it.preview; }).map(function (it, k) {
+      return '<div class="mpi"><img alt="" loading="lazy" decoding="async"' + (k === 0 ? ' class="on"' : '') + ' style="' + IMG_STYLE + '" src="' + esc(asset(it.preview)) + '"></div>';
+    }).join('');
+    var shopCol = $('.ft .fcols > div');
+    if (shopCol) shopCol.innerHTML = '<div class="mono fhead">Shop</div>' + STYLES.map(function (s) {
+      return '<a class="lnk" href="' + URLS.products + '?style=' + encodeURIComponent(s.slug) + '">' + esc(s.name) + '</a>';
+    }).join('') + '<a class="lnk" href="' + URLS.products + '">Shop all</a>';
+  })();
   function firstImage(list) { var f = list.filter(function (p) { return p.colors[0] && p.colors[0].imageUrl; })[0]; return f ? f.colors[0].imageUrl : ''; }
   function previewMenu(n) {
     if (!menu) return;
@@ -391,35 +410,44 @@
     }
   });
 
-  /* ---------- home: store grid filters ---------- */
-  var tick = 0;
+  /* ---------- home: Featured row + one swipe row per category ---------- */
+  var ARROW = '<svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+  var ROW_MAX = 8; // pieces per category row before the View all tile
   function setupHome() {
-    var shop = $('#shop'); if (!shop || !$('.filters', shop)) return;
-    var styleKey = 'all', genderKey = 'all';
-    var tabs = $$('.tab', shop), gfs = $$('.gf', shop);
-    var keys = ['all'].concat(STYLES.map(function (s) { return s.slug; }));
-    var gkeys = ['all', 'men', 'women'];
-    function render() {
-      var list = P.filter(function (p) { return matches(p, styleKey, genderKey); });
-      var j = Math.max(0, keys.indexOf(styleKey));
-      var pill = $('.pill', shop); if (pill) { pill.style.width = 'calc((100% - 8px) / ' + keys.length + ')'; pill.style.transform = 'translateX(' + (100 * j) + '%)'; }
-      tabs.forEach(function (b, k) { var on = keys[k] === styleKey; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-      gfs.forEach(function (b, k) { var on = gkeys[k] === genderKey; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-      var cnt = $('.count-sup', shop); if (cnt) cnt.textContent = '(' + list.length + ')';
-      tick++;
-      var grid = $('.pgrid', shop);
-      grid.className = 'pgrid g4 t' + (tick % 2);
-      grid.innerHTML = list.map(cardHTML).join('');
-      var empty = $('[data-empty]', shop); if (empty) empty.remove();
-      if (!list.length) {
-        var d = document.createElement('div');
-        d.setAttribute('data-empty', ''); d.style.cssText = 'padding:80px 0;text-align:center';
-        d.innerHTML = '<p class="serif" style="margin:0;font-size:34px">Nothing here yet.</p>' + (CAT.nextDrop ? '<p class="mono muted" style="margin:12px 0 0">The next drop lands ' + dropDate(CAT.nextDrop.releaseAt) + '</p>' : '');
-        grid.parentNode.appendChild(d);
+    // piece counts next to each category (hero lines and View all links)
+    $$('[data-count]').forEach(function (el) {
+      var s = STYLES.filter(function (x) { return x.slug === el.getAttribute('data-count'); })[0];
+      el.textContent = s ? s.productCount : 0;
+    });
+    var blocks = $$('.rblock[data-rail]');
+    if (!blocks.length) return;
+    blocks.forEach(function (b) {
+      var key = b.getAttribute('data-rail'), rail = $('.rail', b);
+      if (key === 'featured') {
+        var ids = window.VALOUR_FEATURED || [];
+        var feat = ids.map(function (slug) { return bySlug[slug]; }).filter(Boolean);
+        if (!feat.length) feat = P.filter(function (p) { return p.isFeatured; });
+        rail.innerHTML = feat.map(cardHTML).join('');
+      } else {
+        var style = STYLES.filter(function (s) { return s.slug === key; })[0];
+        var items = P.filter(function (p) { return p.style && p.style.slug === key; });
+        rail.innerHTML = items.slice(0, ROW_MAX).map(cardHTML).join('') +
+          '<a class="rmore" href="' + URLS.products + '?style=' + encodeURIComponent(key) + '"><span class="mono">' + items.length + ' pieces</span><span class="rmn">View all<br>' + esc(style ? style.name : key) + '</span>' + ARROW + '</a>';
       }
+      rail.addEventListener('scroll', function () { railEnds(b); }, { passive: true });
+      $$('.rbtn', b).forEach(function (btn) {
+        btn.addEventListener('click', function () { rail.scrollBy({ left: (+btn.getAttribute('data-d')) * rail.clientWidth * 0.75, behavior: 'smooth' }); });
+      });
+    });
+    function railEnds(b) {
+      var r = $('.rail', b), btns = $$('.rbtn', b);
+      if (btns.length < 2) return;
+      btns[0].disabled = r.scrollLeft <= 2;
+      btns[1].disabled = r.scrollLeft >= r.scrollWidth - r.clientWidth - 2;
     }
-    tabs.forEach(function (b, k) { b.addEventListener('click', function () { styleKey = keys[k]; render(); }); });
-    gfs.forEach(function (b, k) { b.addEventListener('click', function () { genderKey = gkeys[k]; render(); }); });
+    var all = function () { blocks.forEach(railEnds); };
+    window.addEventListener('resize', all);
+    all();
   }
 
   /* ---------- store page (products/index.html) ---------- */

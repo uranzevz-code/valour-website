@@ -27,11 +27,23 @@ filters, sorting and pages, product pages (colours, sizes, add to bag, buy now),
 Needs a server, so it doesn't work in this copy: signing in and creating an account, the wishlist
 (hearts send you to sign in, like on the original), promo codes and checkout.
 
+## Home page
+
+Top to bottom: the three category sections (Gorpcore, Old Money, Street) → Featured row →
+a short welcome note in Mongolian → one swipe row per category with a View all tile → About → FAQ.
+
+- Category photos: `images/home/gorpcore.jpg`, `old-money.jpg`, `street.jpg`. Replace a file with the
+  same name to change it.
+- Featured pieces: `window.VALOUR_FEATURED` at the bottom of `js/catalog.js` (product names as in
+  the page address, in display order).
+- Category rows fill themselves from each product's category.
+
 ## Changing products
 
-Edit `js/catalog.js`. The store grid, filters, search, bag and menu counts all read from it.
-The product pages and the home page grid are saved pages, so a new product also needs its own page
-in `products/` (copy an existing one).
+Edit `js/catalog.js`. The home rows, store, filters, search, bag and menu all read from it.
+Each product's `style` puts it in a category (`gorpcore`, `old-money` or `street`).
+Product pages are saved pages, so a new product also needs its own page in `products/`
+(copy an existing one).
 
 ## Seeing it on your computer
 
