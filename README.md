@@ -1,58 +1,45 @@
 # Valour — store website
 
-The Valour fashion store website, built from the Valour design template.
+A copy of the Valour store at https://valour-delta.vercel.app/ (copied 6 Dec 2026), turned into a
+plain website with no server: HTML pages, one stylesheet and one script. It looks and behaves like
+the original. The earlier Valour version (Gorpcore / Old Money / Street home) is saved on the
+`our-version-2026-12-06` branch.
 
 ## What's in this folder
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The page itself: every section of the store, top to bottom. |
-| `css/style.css` | The look: fonts, colours, spacing, animations. |
-| `js/products.js` | **The product list.** Names, prices, sizes, colours, photos. |
-| `js/app.js` | How the store behaves: menu, filters, product panel, bag, category picker. |
-| `images/` | Logo and product images. |
+| `index.html` | Home page. |
+| `products/index.html` | The store: every piece, with style, gender, size, colour, price and stock filters, sorting and pages. |
+| `products/<name>.html` | One page per product (14 pages). |
+| `search.html` | Search results. |
+| `login.html`, `register.html`, `forgot-password.html` | Account pages (look only, see below). |
+| `css/valour.css` | The original site's styles. `css/copy.css` is for our own additions. |
+| `js/catalog.js` | **The product list**: names, prices, colours, photos, sizes and stock for every piece, plus the styles. |
+| `js/site.js` | How the store behaves: header, menu, search, bag, filters, colours, sizes, quick add, FAQ. |
+| `images/`, `fonts/` | Logo, product drawings, product photos and fonts. |
+
+## What works and what doesn't
+
+Works: menu, search, colour switching, quick add, the bag (kept on the visitor's device), the store
+filters, sorting and pages, product pages (colours, sizes, add to bag, buy now), FAQ, recently viewed.
+
+Needs a server, so it doesn't work in this copy: signing in and creating an account, the wishlist
+(hearts send you to sign in, like on the original), promo codes and checkout.
 
 ## Changing products
 
-Open `js/products.js`. Each product is one block like this:
-
-```js
-{ id: 'g1', name: 'Alpine Shell Jacket', cat: 'gorp', gen: 'uni', type: 'jackets', price: 389000, ... }
-```
-
-Copy a block, change the values, save. The notes at the top of the file explain every field.
-(An admin panel for adding products without touching code comes in a later step.)
-
-## Changing the home page photos
-
-The home page opens with three sections: Gorpcore, Old Money and Street. Each one uses a
-background photo from `images/home/`:
-
-| Section | File |
-| --- | --- |
-| Gorpcore | `images/home/gorpcore.jpg` |
-| Old Money | `images/home/old-money.jpg` |
-| Street | `images/home/street.jpg` |
-
-These are the store's own photos (added 5 Dec 2026). To change one, upload it with exactly
-the same name (on GitHub: open `images/home`, click **Add file → Upload files**, drop the photo in,
-click **Commit changes**). Portrait photos about 1200 × 1800 px work best; keep the subject in the
-upper part, because the title sits at the bottom.
+Edit `js/catalog.js`. The store grid, filters, search, bag and menu counts all read from it.
+The product pages and the home page grid are saved pages, so a new product also needs its own page
+in `products/` (copy an existing one).
 
 ## Seeing it on your computer
 
-Open `index.html` in a browser, or run `python3 -m http.server` in this folder and visit http://localhost:8000.
+Run `python3 -m http.server` in this folder and visit http://localhost:8000.
 
 ## Putting it online
 
-The site is hosted free on **GitHub Pages** from the `main` branch:
+Hosted free on **GitHub Pages** from the `main` branch:
 https://uranzevz-code.github.io/valour-website/
 
-Every change pushed to `main` goes live about a minute later. (Settings → Pages: source
-"Deploy from a branch", branch `main`, folder `/ (root)`.)
-
-## Still to come
-
-- Admin panel to add and edit products, sizes, stock and photos
-- QPay checkout and order notifications
-- Your own domain name
+Every change pushed to `main` goes live about a minute later.
