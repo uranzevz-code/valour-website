@@ -41,11 +41,49 @@
     var vs = p.variants.filter(function (v) { return v.colorId === colorId; });
     return vs.sort(function (a, b) { return p.sizes.indexOf(a.size) - p.sizes.indexOf(b.size); });
   }
-  function matches(p, style, gender) {
-    var okStyle = !style || style === 'all' || (p.style && p.style.slug === style);
-    var g = (gender || 'all').toUpperCase();
-    var okGender = g === 'ALL' || p.gender === g || p.gender === 'UNISEX';
-    return okStyle && okGender;
+  /* ---------- store structure: category → Men / Women → clothing type, plus collections ---------- */
+  var TYPES = window.VALOUR_TYPES || {};
+  var COLLECTIONS = window.VALOUR_COLLECTIONS || [];
+  var BEST = window.VALOUR_BEST_SELLERS || [];
+  var GENDERS = [['men', 'Men'], ['women', 'Women']];
+  function slugify(s) { return String(s || '').toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function styleOf(slug) { return STYLES.filter(function (s) { return s.slug === slug; })[0] || null; }
+  function collectionOf(slug) { return COLLECTIONS.filter(function (c) { return c.slug === slug; })[0] || null; }
+  function genderName(g) { return g === 'men' ? 'Men' : g === 'women' ? 'Women' : ''; }
+  function typesOf(style, gender) {
+    var t = TYPES[style];
+    return t && gender && t[gender] ? t[gender].map(function (n) { return { slug: slugify(n), name: n }; }) : [];
+  }
+  function typeOf(style, gender, slug) { return typesOf(style, gender).filter(function (t) { return t.slug === slug; })[0] || null; }
+  // a product's clothing type for men or women ("type" can differ by gender for unisex pieces)
+  function productType(p, gender) { var t = p.type; if (t && typeof t === 'object') t = t[gender]; return slugify(t); }
+  function inCollection(p, slug) {
+    if (slug === 'new-arrivals') return !!p.isNew;
+    if (slug === 'sale') return p.compareAtPriceMnt > p.priceMnt;
+    if (slug === 'best-sellers') return BEST.indexOf(p.slug) >= 0;
+    return true;
+  }
+  // o = { style, collection, gender: 'men' | 'women', type }; missing keys match everything
+  function matchesNav(p, o) {
+    if (o.style && !(p.style && p.style.slug === o.style)) return false;
+    if (o.collection && !inCollection(p, o.collection)) return false;
+    if (o.gender && p.gender !== o.gender.toUpperCase() && p.gender !== 'UNISEX') return false;
+    if (o.type && productType(p, o.gender || 'men') !== o.type && productType(p, o.gender || 'women') !== o.type) return false;
+    return true;
+  }
+  function countNav(o) { return P.filter(function (p) { return matchesNav(p, o); }).length; }
+  function shopHref(o) {
+    var q = new URLSearchParams();
+    ['collection', 'style', 'gender', 'type'].forEach(function (k) { if (o[k]) q.set(k, o[k]); });
+    var s = q.toString();
+    return URLS.products + (s ? '?' + s : '');
+  }
+  function crumbsHTML(parts, wrapped) {
+    return parts.map(function (c, i) {
+      var last = i === parts.length - 1;
+      var x = (i ? '<span aria-hidden="true"> / </span>' : '') + (last ? '<span aria-current="page">' + esc(c[0]) + '</span>' : '<a class="lnk" href="' + c[1] + '">' + esc(c[0]) + '</a>');
+      return wrapped ? '<span>' + x + '</span>' : x;
+    }).join('');
   }
   function colorHref(p, colorId) {
     var c = p.colors.filter(function (c) { return c.id === colorId; })[0];
@@ -86,7 +124,8 @@
     if (b) h += '<span class="badge">' + b + '</span>';
     h += '<button type="button" class="wish cwish" aria-pressed="false" aria-label="Save to wishlist: ' + esc(name) + '">' + HEART + '</button>';
     if (!soldOut(p)) h += '<div class="qa' + (vs.length > 4 ? ' many' : '') + '"><b>Quick add</b>' + qaButtons(p, c0) + '</div>';
-    h += '</div><div class="cmeta"><div class="crow"><a class="cn" href="' + href + '">' + esc(name) + '</a><span class="price">' + mnt(p.priceMnt) + '</span></div>';
+    var was = p.compareAtPriceMnt > p.priceMnt ? '<s class="muted cmp">' + mnt(p.compareAtPriceMnt) + '</s>' : '';
+    h += '</div><div class="cmeta"><div class="crow"><a class="cn" href="' + href + '">' + esc(name) + '</a><span class="price">' + was + mnt(p.priceMnt) + '</span></div>';
     h += '<div class="crow2"><span class="mono muted">' + genderLabel(p) + '</span><span style="display:flex;margin-right:-6px">';
     h += p.colors.map(function (c) {
       var on = c.id === c0;
@@ -145,9 +184,13 @@
       menu.classList.toggle('is-open', open);
       if (open) menu.removeAttribute('inert'); else menu.setAttribute('inert', '');
       $$('.mi', menu).forEach(function (b, n) { b.style.transitionDelay = open ? (0.32 + 0.06 * n).toFixed(2) + 's' : '0s'; });
+      // after the menu has closed, start again from the category list next time
+      clearTimeout(menuResetTimer);
+      if (!open) menuResetTimer = setTimeout(function () { if (!state.menu && menuLevel.cat) showMenuLevel(null); }, 1000);
     }
     paintHeader();
   }
+  var menuResetTimer;
   function paintOverlays() {
     if (srch) {
       srch.classList.toggle('is-open', state.search);
@@ -193,49 +236,106 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // menu items and preview
-  var menuItems = [{ go: function () { goTo(URLS.products); }, caption: 'Shop all', count: P.length + ' pieces', preview: firstImage(P.filter(function (p) { return p.isFeatured; })) || firstImage(P) }];
-  STYLES.forEach(function (s) {
-    menuItems.push({
-      go: function () { goTo(URLS.products + '?style=' + encodeURIComponent(s.slug)); }, caption: s.name, count: s.productCount + ' pieces',
-      preview: s.imageUrl || firstImage(P.filter(function (p) { return p.style && p.style.slug === s.slug; }))
-    });
-  });
-  menuItems.push({ go: function () { goToSection('about'); }, caption: 'About Valour', count: 'Ulaanbaatar', preview: firstImage(P.slice(1)) });
-  menuItems.forEach(function (it, i) {
-    it.label = i === 0 ? 'Shop all' : i === menuItems.length - 1 ? 'About' : it.caption;
-    it.mc = i === 0 ? '(' + P.length + ')' : i === menuItems.length - 1 ? '' : '(' + STYLES[i - 1].productCount + ')';
-  });
-  // the menu and the footer's Shop column list the categories from js/catalog.js
-  (function renderNav() {
-    var nav = menu && $('.mnav', menu);
-    if (nav) nav.innerHTML = menuItems.map(function (it, i) {
-      return '<button type="button" class="mi" style="transition-delay:0s"><span class="mono mn">' + String(i + 1).padStart(2, '0') + '</span><span class="mt">' + esc(it.label) + '</span><span class="mono mc">' + esc(it.mc) + '</span></button>';
-    }).join('');
-    var mpc = menu && $('.mpc', menu);
-    if (mpc) mpc.innerHTML = menuItems.filter(function (it) { return it.preview; }).map(function (it, k) {
-      return '<div class="mpi"><img alt="" loading="lazy" decoding="async"' + (k === 0 ? ' class="on"' : '') + ' style="' + IMG_STYLE + '" src="' + esc(asset(it.preview)) + '"></div>';
-    }).join('');
-    var shopCol = $('.ft .fcols > div');
-    if (shopCol) shopCol.innerHTML = '<div class="mono fhead">Shop</div>' + STYLES.map(function (s) {
-      return '<a class="lnk" href="' + URLS.products + '?style=' + encodeURIComponent(s.slug) + '">' + esc(s.name) + '</a>';
-    }).join('') + '<a class="lnk" href="' + URLS.products + '">Shop all</a>';
-  })();
+  /* ---------- menu: one calm step at a time ----------
+     Step 1: the three categories (big) and the collections (small).
+     Step 2: a category's Men / Women tabs and its clothing types, each with a piece count. */
+  var GENDER_KEY = 'valour_copy_gender';
+  var menuLevel = { cat: null, gender: store(GENDER_KEY) === 'women' ? 'women' : 'men' };
+  var mnav = menu && $('.mnav', menu);
+  var CHEV = '<svg class="mgo" width="9" height="14" viewBox="0 0 9 14" fill="none" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+  var BACK = '<svg width="14" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M14 5H1M5 1L1 5l4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+  function pieces(n) { return n + (n === 1 ? ' piece' : ' pieces'); }
   function firstImage(list) { var f = list.filter(function (p) { return p.colors[0] && p.colors[0].imageUrl; })[0]; return f ? f.colors[0].imageUrl : ''; }
-  function previewMenu(n) {
+  // desktop preview pictures next to the menu
+  var previews = [{ key: 'all', caption: 'Shop all', count: pieces(P.length), img: firstImage(P.filter(function (p) { return p.isFeatured; })) || firstImage(P) }];
+  STYLES.forEach(function (s) {
+    previews.push({ key: s.slug, caption: s.name, count: pieces(countNav({ style: s.slug })), img: s.imageUrl || firstImage(P.filter(function (p) { return matchesNav(p, { style: s.slug }); })), photo: !!s.imageUrl });
+  });
+  COLLECTIONS.forEach(function (c) {
+    var list = P.filter(function (p) { return inCollection(p, c.slug); });
+    previews.push({ key: c.slug, caption: c.name, count: pieces(list.length), img: firstImage(list) });
+  });
+
+  function menuTop(enter) {
+    var links = COLLECTIONS.slice(0, 2).map(function (c) { return [c.slug, c.name, shopHref({ collection: c.slug }), countNav({ collection: c.slug })]; })
+      .concat([['all', 'Shop all', URLS.products, P.length]])
+      .concat(COLLECTIONS.slice(2).map(function (c) { return [c.slug, c.name, shopHref({ collection: c.slug }), countNav({ collection: c.slug })]; }));
+    return '<div class="mlv' + (enter ? ' enter' : '') + '">' + STYLES.map(function (s, i) {
+      return '<button type="button" class="mi" style="transition-delay:0s" data-mcat="' + esc(s.slug) + '" data-prev="' + esc(s.slug) + '"><span class="mono mn">' + String(i + 1).padStart(2, '0') + '</span><span class="mt">' + esc(s.name) + '</span><span class="mono mc">(' + countNav({ style: s.slug }) + ')</span>' + CHEV + '</button>';
+    }).join('') +
+      '<div class="mi mcols" style="transition-delay:0s">' + links.map(function (l) {
+        return '<a class="cap lnk" data-prev="' + esc(l[0]) + '" href="' + l[2] + '">' + esc(l[1]) + '<span class="mono">' + l[3] + '</span></a>';
+      }).join('') + '</div></div>';
+  }
+  function menuSub(slug, enter) {
+    var s = styleOf(slug), g = menuLevel.gender;
+    var typeRows = typesOf(slug, g).map(function (t) {
+      var n = countNav({ style: slug, gender: g, type: t.slug });
+      return '<li><a' + (n ? '' : ' class="none"') + ' href="' + shopHref({ style: slug, gender: g, type: t.slug }) + '"><span>' + esc(t.name) + '</span><span class="mono">' + n + '</span></a></li>';
+    }).join('');
+    return '<div class="msub' + (enter === 'all' ? ' enter' : '') + '">' +
+      '<button type="button" class="mback mono" data-mback="1">' + BACK + '<span>All categories</span></button>' +
+      '<p class="mst">' + esc(s.name) + '</p>' +
+      (s.description ? '<p class="msd" lang="mn">' + esc(s.description) + '</p>' : '') +
+      '<div class="mgen" role="group" aria-label="Men or women">' + GENDERS.map(function (x) {
+        var on = x[0] === g;
+        return '<button type="button" class="mgt' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-mgen="' + x[0] + '">' + x[1] + '</button>';
+      }).join('') + '</div>' +
+      '<ul class="mtypes' + (enter === 'list' ? ' enter' : '') + '"><li class="mall"><a href="' + shopHref({ style: slug, gender: g }) + '"><span>All ' + (g === 'men' ? 'men’s' : 'women’s') + ' pieces</span><span class="mono">' + countNav({ style: slug, gender: g }) + '</span></a></li>' + typeRows + '</ul>' +
+      '<a class="cap lnk msall" href="' + shopHref({ style: slug }) + '">Shop all ' + esc(s.name) + ' — men &amp; women (' + countNav({ style: slug }) + ')</a>' +
+      '</div>';
+  }
+  function showMenuLevel(slug, focus) {
+    if (!mnav) return;
+    var back = menuLevel.cat && !slug;
+    menuLevel.cat = slug && styleOf(slug) ? slug : null;
+    mnav.innerHTML = menuLevel.cat ? menuSub(menuLevel.cat, focus ? 'all' : '') : menuTop(back && focus);
+    mnav.classList.toggle('is-sub', !!menuLevel.cat);
+    mnav.scrollTop = 0;
+    if (menuLevel.cat) previewMenu(menuLevel.cat);
+    if (focus) {
+      var f = menuLevel.cat ? $('.mback', mnav) : $('[data-mcat="' + focus + '"]', mnav);
+      if (f) f.focus({ preventScroll: true });
+    }
+  }
+  function previewMenu(key) {
     if (!menu) return;
-    var imgs = $$('.mpc .mpi img', menu), k = 0;
-    menuItems.forEach(function (it, i) { if (it.preview) { if (imgs[k]) imgs[k].classList.toggle('on', i === n); k++; } });
+    var it = previews.filter(function (x) { return x.key === key && x.img; })[0];
+    if (!it) return;
+    $$('.mpc .mpi', menu).forEach(function (d) { var im = $('img', d); if (im) im.classList.toggle('on', d.getAttribute('data-key') === key); });
     var cap = $$('.mprev > .mono span', menu);
-    var it = menuItems[n] || menuItems[0];
     if (cap[0]) cap[0].textContent = it.caption;
     if (cap[1]) cap[1].textContent = it.count;
   }
-  $$('.mi', menu || document.createElement('div')).forEach(function (b, n) {
-    b.addEventListener('mouseenter', function () { previewMenu(n); });
-    b.addEventListener('focus', function () { previewMenu(n); });
-    b.addEventListener('click', function () { if (menuItems[n]) menuItems[n].go(); });
-  });
+  // the menu and the footer's Shop column list the categories and collections from js/catalog.js
+  (function renderNav() {
+    if (mnav) {
+      showMenuLevel(null);
+      mnav.addEventListener('click', function (e) {
+        var t = e.target.closest('button, a'); if (!t) return;
+        if (t.hasAttribute('data-mcat')) { showMenuLevel(t.getAttribute('data-mcat'), true); return; }
+        if (t.hasAttribute('data-mback')) { showMenuLevel(null, menuLevel.cat); return; }
+        if (t.hasAttribute('data-mgen')) {
+          menuLevel.gender = t.getAttribute('data-mgen'); store(GENDER_KEY, menuLevel.gender);
+          mnav.innerHTML = menuSub(menuLevel.cat, 'list');
+          var b = $('[data-mgen="' + menuLevel.gender + '"]', mnav); if (b) b.focus({ preventScroll: true });
+        }
+      });
+      var hover = function (e) { var t = e.target.closest && e.target.closest('[data-prev]'); if (t) previewMenu(t.getAttribute('data-prev')); };
+      mnav.addEventListener('mouseover', hover);
+      mnav.addEventListener('focusin', hover);
+    }
+    var mpc = menu && $('.mpc', menu);
+    if (mpc) mpc.innerHTML = previews.filter(function (it) { return it.img; }).map(function (it, k) {
+      return '<div class="mpi' + (it.photo ? ' photo' : '') + '" data-key="' + esc(it.key) + '"><img alt="" loading="lazy" decoding="async"' + (k === 0 ? ' class="on"' : '') + ' style="' + IMG_STYLE + '" src="' + esc(asset(it.img)) + '"></div>';
+    }).join('');
+    var shopCol = $('.ft .fcols > div');
+    if (shopCol) shopCol.innerHTML = '<div class="mono fhead">Shop</div>' + STYLES.map(function (s) {
+      return '<a class="lnk" href="' + shopHref({ style: s.slug }) + '">' + esc(s.name) + '</a>';
+    }).join('') + COLLECTIONS.map(function (c) {
+      return '<a class="lnk" href="' + shopHref({ collection: c.slug }) + '">' + esc(c.name) + '</a>';
+    }).join('') + '<a class="lnk" href="' + URLS.products + '">Shop all</a>';
+  })();
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
@@ -248,7 +348,9 @@
   function searchProducts(q) {
     q = q.trim().toLowerCase();
     return P.filter(function (p) {
-      return [p.name.en, p.name.mn, p.slug.replace(/-/g, ' ')].some(function (s) { return s && s.toLowerCase().indexOf(q) >= 0; });
+      var st = p.style && styleOf(p.style.slug);
+      var types = p.type && typeof p.type === 'object' ? [p.type.men, p.type.women] : [p.type];
+      return [p.name.en, p.name.mn, p.slug.replace(/-/g, ' '), st && st.name].concat(types).some(function (s) { return s && s.toLowerCase().indexOf(q) >= 0; });
     });
   }
   function renderSearch(q) {
@@ -261,7 +363,8 @@
     var res = searchProducts(term).slice(0, 6);
     if (!res.length) { box.innerHTML = '<p class="mono muted" style="margin:0">No pieces match “' + esc(term) + '”</p>'; return; }
     box.innerHTML = '<ul class="srch-list">' + res.map(function (p) {
-      return '<li><a href="' + URLS.product(p.slug) + '"><span class="bth" style="flex-basis:56px;height:68px"><img alt="" loading="lazy" decoding="async" style="' + IMG_STYLE + '" src="' + esc(asset(p.colors[0] && p.colors[0].imageUrl)) + '"></span><span style="flex:1 1 0%;min-width:0"><span class="cn" style="display:block">' + esc(tr(p.name)) + '</span>' + (p.style ? '<span class="mono muted">' + esc(p.style.name || '') + '</span>' : '') + '</span><span class="price">' + mnt(p.priceMnt) + '</span></a></li>';
+      var st = p.style && styleOf(p.style.slug);
+      return '<li><a href="' + URLS.product(p.slug) + '"><span class="bth" style="flex-basis:56px;height:68px"><img alt="" loading="lazy" decoding="async" style="' + IMG_STYLE + '" src="' + esc(asset(p.colors[0] && p.colors[0].imageUrl)) + '"></span><span style="flex:1 1 0%;min-width:0"><span class="cn" style="display:block">' + esc(tr(p.name)) + '</span>' + (st ? '<span class="mono muted">' + esc(st.name) + '</span>' : '') + '</span><span class="price">' + mnt(p.priceMnt) + '</span></a></li>';
     }).join('') + '</ul><button type="button" class="cap lnk" data-allres="1">See all results →</button>';
   }
   var sInput = $('#site-search');
@@ -458,15 +561,19 @@
     var q = new URLSearchParams(location.search);
     var list = function (k) { return (q.get(k) || '').split(',').filter(Boolean); };
     var num = function (k) { var v = q.get(k); return v === null || v === '' || isNaN(+v) ? null : +v; };
-    var style = q.get('style'); if (!STYLES.some(function (s) { return s.slug === style; })) style = null;
+    var style = q.get('style'); if (!styleOf(style)) style = null;
+    var collection = q.get('collection'); if (!collectionOf(collection)) collection = null;
     var gender = q.get('gender'); if (gender !== 'men' && gender !== 'women') gender = null;
+    var type = q.get('type'); if (!typeOf(style, gender, type)) type = null; // a type needs a category and Men or Women
     var sort = q.get('sort'); if (!SORTS.some(function (s) { return s[0] === sort; })) sort = 'newest';
-    return { style: style, gender: gender, sizes: list('size'), colors: list('color'), minPrice: num('min'), maxPrice: num('max'), inStock: q.get('stock') === '1', minRating: num('rating'), sort: sort, page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1) };
+    return { style: style, collection: collection, gender: gender, type: type, sizes: list('size'), colors: list('color'), minPrice: num('min'), maxPrice: num('max'), inStock: q.get('stock') === '1', minRating: num('rating'), sort: sort, page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1) };
   }
   function toQuery(e) {
     var s = new URLSearchParams();
+    if (e.collection) s.set('collection', e.collection);
     if (e.style) s.set('style', e.style);
     if (e.gender) s.set('gender', e.gender);
+    if (e.type) s.set('type', e.type);
     if (e.sizes.length) s.set('size', e.sizes.join(','));
     if (e.colors.length) s.set('color', e.colors.join(','));
     if (e.minPrice !== null) s.set('min', String(e.minPrice));
@@ -493,28 +600,52 @@
     }
     function render() {
       var e = readParams();
-      var style = STYLES.filter(function (s) { return s.slug === e.style; })[0] || null;
+      var style = styleOf(e.style), coll = collectionOf(e.collection);
+      var head = style || coll, type = typeOf(e.style, e.gender, e.type);
       if (panelOpen === null) panelOpen = filterCount(e) > 0;
-      document.title = (style ? style.name : 'Shop all') + ' | VALOUR';
+      document.title = (type ? type.name + ' — ' : '') + (head ? head.name : 'Shop all') + ' | VALOUR';
 
-      // breadcrumb + heading
+      // breadcrumb + heading: always shows where you are, every step is a way back
       var crumbs = $('.crumbs', root);
-      if (crumbs) crumbs.innerHTML = '<span><a class="lnk" href="' + URLS.home + '">Home</a></span>' + (style
-        ? '<span><span aria-hidden="true"> / </span><a class="lnk" href="' + URLS.products + '">Store</a></span><span><span aria-hidden="true"> / </span><span aria-current="page">' + esc(style.name) + '</span></span>'
-        : '<span><span aria-hidden="true"> / </span><span aria-current="page">Store</span></span>');
-      var h1 = $('.two h1', root); if (h1) h1.textContent = style ? style.name : 'Everything';
-      var lede = $('.two .lede', root); if (lede) lede.textContent = style ? (style.description || '') : 'Every piece in the store — ready stock and pre-order.';
+      var trail = [['Home', URLS.home], ['Store', URLS.products]];
+      if (head) trail.push([head.name, shopHref({ style: e.style, collection: e.collection })]);
+      if (head && e.gender) trail.push([genderName(e.gender), shopHref({ style: e.style, collection: e.collection, gender: e.gender })]);
+      if (type) trail.push([type.name, '']);
+      if (crumbs) crumbs.innerHTML = crumbsHTML(trail, true);
+      var eyebrow = $('.two .eyebrow', root);
+      if (eyebrow) eyebrow.textContent = '(—) ' + (type ? head.name + ' · ' + genderName(e.gender) : head ? (style ? 'Category' : 'Collection') : 'The store');
+      var h1 = $('.two h1', root); if (h1) h1.textContent = type ? type.name : head ? head.name : 'Everything';
+      var lede = $('.two .lede', root);
+      if (lede) { lede.textContent = head ? (head.description || '') : 'Every piece in the store — ready stock and pre-order.'; if (head) lede.setAttribute('lang', 'mn'); else lede.removeAttribute('lang'); }
 
-      // style + gender navigation
+      // step 1: category or collection · step 2: Men / Women · step 3: clothing type
       var snav = $('.snav', root);
-      var tab = function (on, label, attr) { return '<button type="button" class="snav-tab' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + attr + '>' + esc(label) + '</button>'; };
-      snav.innerHTML = (STYLES.length ? '<div class="snav-row snav-styles" role="group" aria-label="Style category">' + tab(!style, 'All', 'data-style=""') + STYLES.map(function (s) { return tab(style && style.slug === s.slug, s.name, 'data-style="' + esc(s.slug) + '"'); }).join('') + '</div>' : '') +
-        '<div class="snav-card"><div class="mono muted">Style category</div><p class="snav-title">' + esc(style ? style.name : 'All styles') + '</p>' + (style && style.description ? '<p class="snav-desc">' + esc(style.description) + '</p>' : '') +
-        '<div class="snav-row snav-gender" role="group" aria-label="Gender">' + tab(e.gender === null, 'All', 'data-gender=""') + tab(e.gender === 'men', 'Men', 'data-gender="men"') + tab(e.gender === 'women', 'Women', 'data-gender="women"') + '</div></div>';
+      var tab = function (on, label, attr, extra) { return '<button type="button" class="snav-tab' + (extra || '') + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + attr + '>' + label + '</button>'; };
+      var types = style && e.gender ? typesOf(style.slug, e.gender) : [];
+      var step3 = '';
+      if (types.length) {
+        step3 = '<div class="snav-row snav-types" role="group" aria-label="Clothing type">' + tab(!type, 'All<span class="snav-n">' + countNav({ style: style.slug, gender: e.gender }) + '</span>', 'data-type=""') + types.map(function (t) {
+          var n = countNav({ style: style.slug, gender: e.gender, type: t.slug });
+          return tab(type && type.slug === t.slug, esc(t.name) + '<span class="snav-n">' + n + '</span>', 'data-type="' + esc(t.slug) + '"', n ? '' : ' none');
+        }).join('') + '</div>';
+      } else if (style) {
+        step3 = '<p class="snav-hint mono muted">Choose Men or Women to see clothing types</p>';
+      }
+      snav.innerHTML = '<div class="snav-top">' +
+        '<div class="snav-row snav-styles" role="group" aria-label="Category">' + tab(!head, 'All', 'data-style=""') + STYLES.map(function (s) { return tab(style && style.slug === s.slug, esc(s.name), 'data-style="' + esc(s.slug) + '"'); }).join('') + '</div>' +
+        (COLLECTIONS.length ? '<div class="snav-row snav-cols" role="group" aria-label="Collection">' + COLLECTIONS.map(function (c) { return tab(coll && coll.slug === c.slug, esc(c.name), 'data-coll="' + esc(c.slug) + '"'); }).join('') + '</div>' : '') +
+        '</div>' +
+        '<div class="snav-card"><div class="mono muted">' + (style ? 'Category' : coll ? 'Collection' : 'Store') + '</div><p class="snav-title">' + esc(head ? head.name : 'All styles') + '</p>' +
+        '<div class="snav-row snav-gender" role="group" aria-label="Men or women">' + tab(e.gender === null, 'All', 'data-gender=""') + tab(e.gender === 'men', 'Men', 'data-gender="men"') + tab(e.gender === 'women', 'Women', 'data-gender="women"') + '</div>' +
+        step3 + '</div>';
 
       // products in scope, then filters
-      var scope = P.filter(function (p) { return matches(p, e.style, e.gender); });
-      var facetScope = P.filter(function (p) { return matches(p, e.style, null); });
+      var onType = $('.snav-types .snav-tab.on', snav); // on phones the types row scrolls sideways: keep the chosen one in view
+      if (onType && onType.parentNode.scrollWidth > onType.parentNode.clientWidth) onType.parentNode.scrollLeft = onType.offsetLeft - onType.parentNode.offsetLeft - 18;
+
+      var nav = { style: e.style, collection: e.collection, gender: e.gender, type: e.type };
+      var scope = P.filter(function (p) { return matchesNav(p, nav); });
+      var facetScope = P.filter(function (p) { return matchesNav(p, { style: e.style, collection: e.collection }); });
       var list = scope.filter(function (p) {
         if (e.sizes.length && !p.sizes.some(function (s) { return e.sizes.indexOf(s) >= 0; })) return false;
         if (e.colors.length && !p.colors.some(function (c) { return e.colors.indexOf(c.key) >= 0; })) return false;
@@ -525,11 +656,12 @@
         return true;
       });
       var order = P.map(function (p) { return p.id; });
+      var best = function (p) { var i = BEST.indexOf(p.slug); return i < 0 ? 999 : i; };
       list.sort(function (a, b) {
         if (e.sort === 'price-asc') return a.priceMnt - b.priceMnt;
         if (e.sort === 'price-desc') return b.priceMnt - a.priceMnt;
         if (e.sort === 'rating') return (b.ratingAvg || 0) - (a.ratingAvg || 0) || (b.ratingCount || 0) - (a.ratingCount || 0) || order.indexOf(a.id) - order.indexOf(b.id);
-        if (e.sort === 'popular') return (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || order.indexOf(a.id) - order.indexOf(b.id);
+        if (e.sort === 'popular' || e.collection === 'best-sellers') return best(a) - best(b) || (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || order.indexOf(a.id) - order.indexOf(b.id);
         return order.indexOf(a.id) - order.indexOf(b.id);
       });
       var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -554,7 +686,7 @@
       var lres = $('.lres', root);
       if (!lres) { lres = document.createElement('div'); lres.className = 'lres'; root.appendChild(lres); }
       lres.setAttribute('aria-busy', 'false');
-      if (facetScope.length) {
+      if (facetScope.length && scope.length) {
         var n = filterCount(e);
         var chip = function (on, label, attr) { return '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + attr + '>' + label + '</button>'; };
         var lctl = document.createElement('div');
@@ -578,7 +710,12 @@
       }
 
       // results
-      if (!shown.length) {
+      if (!scope.length) {
+        // an empty part of the store: say so kindly and offer the step above
+        var up = type ? ['data-type=""', 'See all ' + (e.gender === 'men' ? 'men’s' : 'women’s') + ' ' + head.name]
+          : head && e.gender ? ['data-gender=""', 'See all ' + head.name] : ['data-style=""', 'See everything'];
+        lres.innerHTML = '<div class="lempty"><p class="serif" style="margin:0;font-size:34px">Nothing here yet.</p><p class="mono muted" style="margin:12px 0 0">New pieces for this part of the store are on the way.</p><button type="button" class="btn ghost" ' + up[0] + '><span>' + esc(up[1]) + '</span></button></div>';
+      } else if (!shown.length) {
         lres.innerHTML = '<div style="padding:96px 0;text-align:center"><p class="serif" style="margin:0;font-size:34px">Nothing matches those filters.</p><p class="mono muted" style="margin:12px 0 0">Try removing a filter or two.</p></div>';
       } else {
         var pager = '';
@@ -592,8 +729,11 @@
     root.addEventListener('click', function (ev) {
       var t = ev.target.closest('button, a'); if (!t) return;
       var e = readParams();
-      if (t.hasAttribute('data-style')) update({ style: t.getAttribute('data-style') || null });
-      else if (t.hasAttribute('data-gender')) update({ gender: t.getAttribute('data-gender') || null });
+      if (t.closest('.crumbs') && t.tagName === 'A' && t.pathname === location.pathname) { ev.preventDefault(); history.pushState(null, '', t.getAttribute('href')); render(); }
+      else if (t.hasAttribute('data-style')) update({ style: t.getAttribute('data-style') || null, collection: null, type: null });
+      else if (t.hasAttribute('data-coll')) { var c = t.getAttribute('data-coll'); update({ collection: e.collection === c ? null : c, style: null, type: null }); }
+      else if (t.hasAttribute('data-gender')) update({ gender: t.getAttribute('data-gender') || null }); // the type stays when the other gender has it too
+      else if (t.hasAttribute('data-type')) update({ type: t.getAttribute('data-type') || null });
       else if (t.hasAttribute('data-panel')) { panelOpen = !panelOpen; render(); }
       else if (t.hasAttribute('data-fsize')) update({ sizes: toggle(e.sizes, t.getAttribute('data-fsize')) });
       else if (t.hasAttribute('data-fcolor')) update({ colors: toggle(e.colors, t.getAttribute('data-fcolor')) });
@@ -632,6 +772,18 @@
     if (!m || m[1] === 'index') return;
     var p = bySlug[m[1]]; if (!p) return;
     var pdp = $('.pdp'); if (!pdp) return;
+
+    // breadcrumb from the store structure: Home / Store / Category [/ Men or Women / Type] / Piece
+    var crumbs = $('.crumbs'), st0 = p.style && styleOf(p.style.slug);
+    if (crumbs && st0) {
+      var g = p.gender === 'MEN' ? 'men' : p.gender === 'WOMEN' ? 'women' : null;
+      var trail = [['Home', URLS.home], ['Store', URLS.products], [st0.name, shopHref({ style: st0.slug })]];
+      var ty = g && typeOf(st0.slug, g, productType(p, g));
+      if (g) trail.push([genderName(g), shopHref({ style: st0.slug, gender: g })]);
+      if (ty) trail.push([ty.name, shopHref({ style: st0.slug, gender: g, type: ty.slug })]);
+      trail.push([tr(p.name), '']);
+      crumbs.innerHTML = crumbsHTML(trail, false);
+    }
 
     // recently viewed (stored on this device only)
     var recent = (store(RECENT_KEY) || []).filter(function (id) { return id !== p.id; });

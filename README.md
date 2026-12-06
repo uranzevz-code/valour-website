@@ -10,7 +10,7 @@ the original. The earlier Valour version (Gorpcore / Old Money / Street home) is
 | File | What it is |
 | --- | --- |
 | `index.html` | Home page. |
-| `products/index.html` | The store: every piece, with style, gender, size, colour, price and stock filters, sorting and pages. |
+| `products/index.html` | The store: category or collection → Men / Women → clothing type, plus size, colour, price and stock filters, sorting and pages. |
 | `products/<name>.html` | One page per product (14 pages). |
 | `search.html` | Search results. |
 | `login.html`, `register.html`, `forgot-password.html` | Account pages (look only, see below). |
@@ -38,10 +38,34 @@ a short welcome note in Mongolian → one swipe row per category with a View all
   the page address, in display order).
 - Category rows fill themselves from each product's category.
 
+## Store structure
+
+```
+VALOUR
+├── Gorpcore / Old Money / Streetwear   → Men / Women → clothing types
+├── New Arrivals    products with "isNew": true
+├── Best Sellers    the list window.VALOUR_BEST_SELLERS
+├── Shop all        everything
+└── Sale            products whose "compareAtPriceMnt" is above the price
+```
+
+- The clothing types for each category and gender are in `window.VALOUR_TYPES` at the end of
+  `js/catalog.js`, in the order they are shown. Rename, add or reorder them there.
+- The menu works one step at a time: tap a category, pick Men or Women, then a type. Every type
+  shows how many pieces it has; empty ones are greyed out but still open (they say new pieces are
+  on the way). The Men / Women choice is remembered on the visitor's device.
+- The store page shows the same steps as tabs, and the breadcrumb (Home / Store / Category / Men /
+  Type) always leads back up. Store addresses look like
+  `products/index.html?style=gorpcore&gender=women&type=jackets-outerwear` or
+  `products/index.html?collection=sale`.
+
 ## Changing products
 
 Edit `js/catalog.js`. The home rows, store, filters, search, bag and menu all read from it.
-Each product's `style` puts it in a category (`gorpcore`, `old-money` or `street`).
+Each product's `style` puts it in a category (`gorpcore`, `old-money` or `street`) and its `type`
+puts it in one of that category's clothing types, written exactly as in `VALOUR_TYPES`. A piece for
+both men and women can have a different type for each, e.g.
+`"type": { "men": "Shirts & Knitwear", "women": "Knitwear & Cardigans" }`.
 Product pages are saved pages, so a new product also needs its own page in `products/`
 (copy an existing one).
 

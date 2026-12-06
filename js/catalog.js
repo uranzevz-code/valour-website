@@ -1,5 +1,8 @@
 /* Product data copied from the original site. Edit here to change products.
-   Each product's "style" puts it in a category (gorpcore, old-money or street). */
+   Each product's "style" puts it in a category (gorpcore, old-money or street) and its
+   "type" puts it in a clothing type of that category (see VALOUR_TYPES at the end).
+   A piece for both men and women can have a different type for each:
+   "type": { "men": "Shirts & Knitwear", "women": "Knitwear & Cardigans" } */
 window.VALOUR_CATALOG = {
  "products": [
   {
@@ -25,6 +28,7 @@ window.VALOUR_CATALOG = {
     "slug": "old-money",
     "name": "Old Money"
    },
+   "type": "Jackets & Coats",
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -140,8 +144,9 @@ window.VALOUR_CATALOG = {
    "inLiveDrop": true,
    "style": {
     "slug": "street",
-    "name": "Street"
+    "name": "Streetwear"
    },
+   "type": "Jackets & Puffers",
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -297,6 +302,7 @@ window.VALOUR_CATALOG = {
     "slug": "gorpcore",
     "name": "Gorpcore"
    },
+   "type": "Jackets & Outerwear",
    "subcategory": null,
    "ratingAvg": 4.5,
    "ratingCount": 2,
@@ -511,6 +517,7 @@ window.VALOUR_CATALOG = {
     "slug": "gorpcore",
     "name": "Gorpcore"
    },
+   "type": "Pants & Shorts",
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -725,6 +732,7 @@ window.VALOUR_CATALOG = {
     "slug": "gorpcore",
     "name": "Gorpcore"
    },
+   "type": "Jackets & Outerwear",
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -939,6 +947,7 @@ window.VALOUR_CATALOG = {
     "slug": "gorpcore",
     "name": "Gorpcore"
    },
+   "type": "Bags & Backpacks",
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -1069,6 +1078,7 @@ window.VALOUR_CATALOG = {
     "slug": "old-money",
     "name": "Old Money"
    },
+   "type": { "men": "Shirts & Knitwear", "women": "Knitwear & Cardigans" },
    "subcategory": null,
    "ratingAvg": 5,
    "ratingCount": 1,
@@ -1283,6 +1293,7 @@ window.VALOUR_CATALOG = {
     "slug": "old-money",
     "name": "Old Money"
    },
+   "type": "Trousers",
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -1497,6 +1508,7 @@ window.VALOUR_CATALOG = {
     "slug": "old-money",
     "name": "Old Money"
    },
+   "type": "Skirts",
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -1711,6 +1723,7 @@ window.VALOUR_CATALOG = {
     "slug": "old-money",
     "name": "Old Money"
    },
+   "type": { "men": "Accessories", "women": "Shoes & Loafers" },
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -1979,8 +1992,9 @@ window.VALOUR_CATALOG = {
    "inLiveDrop": true,
    "style": {
     "slug": "street",
-    "name": "Street"
+    "name": "Streetwear"
    },
+   "type": { "men": "Long Sleeves & Hoodies", "women": "Hoodies & Sweatshirts" },
    "subcategory": null,
    "ratingAvg": 5,
    "ratingCount": 2,
@@ -2193,8 +2207,9 @@ window.VALOUR_CATALOG = {
    "inLiveDrop": false,
    "style": {
     "slug": "street",
-    "name": "Street"
+    "name": "Streetwear"
    },
+   "type": "T-Shirts & Graphic Tees",
    "subcategory": null,
    "ratingAvg": 4,
    "ratingCount": 1,
@@ -2407,8 +2422,9 @@ window.VALOUR_CATALOG = {
    "inLiveDrop": false,
    "style": {
     "slug": "street",
-    "name": "Street"
+    "name": "Streetwear"
    },
+   "type": "Jeans & Denim",
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -2621,8 +2637,9 @@ window.VALOUR_CATALOG = {
    "inLiveDrop": false,
    "style": {
     "slug": "street",
-    "name": "Street"
+    "name": "Streetwear"
    },
+   "type": "Accessories",
    "subcategory": null,
    "ratingAvg": 0,
    "ratingCount": 0,
@@ -2750,7 +2767,7 @@ window.VALOUR_CATALOG = {
   },
   {
    "slug": "street",
-   "name": "Street",
+   "name": "Streetwear",
    "description": "Өдөр тутамд өмсөх чөлөөтэй, тухтай хувцас хэрэглэл.",
    "imageUrl": "images/home/street.jpg",
    "productCount": 5,
@@ -2786,3 +2803,30 @@ window.VALOUR_CATALOG = {
 
 /* Pieces shown in the home page Featured row, in this order (product slugs). */
 window.VALOUR_FEATURED = ["alpine-shell-jacket", "cable-knit-crewneck", "heavyweight-hoodie", "cropped-down-puffer", "penny-loafer", "baggy-denim"];
+
+/* Store structure: each category → Men / Women → clothing types, in the order shown
+   in the menu and the store. A product's "type" must be one of these names. */
+window.VALOUR_TYPES = {
+ "old-money": {
+  "men": ["Jackets & Coats", "T-Shirts & Polos", "Shirts & Knitwear", "Trousers", "Bags & Backpacks", "Accessories"],
+  "women": ["Blazers & Coats", "Tops & Polos", "Shirts & Blouses", "Knitwear & Cardigans", "Dresses & Jumpsuits", "Skirts", "Trousers & Tailored Pants", "Bags & Handbags", "Shoes & Loafers", "Accessories"]
+ },
+ "gorpcore": {
+  "men": ["Jackets & Outerwear", "Fleece & Technical Tops", "Pants & Shorts", "Accessories", "Bags & Backpacks", "Camping & Outdoor Gear", "Cookware & Hydration"],
+  "women": ["Jackets & Outerwear", "Fleece & Technical Tops", "Hiking Pants & Leggings", "Outdoor Shorts", "Outdoor Tops & Base Layers", "Accessories", "Bags & Backpacks", "Camping & Outdoor Gear", "Cookware & Hydration"]
+ },
+ "street": {
+  "men": ["Jeans & Sweatpants", "T-Shirts & Graphic Tees", "Long Sleeves & Hoodies", "Jackets & Puffers", "Sneakers & Boots", "Accessories"],
+  "women": ["Jeans & Denim", "Sweatpants & Joggers", "T-Shirts & Graphic Tees", "Long Sleeves & Tops", "Hoodies & Sweatshirts", "Jackets & Outerwear", "Skirts & Dresses", "Sneakers & Boots", "Bags & Backpacks", "Accessories"]
+ }
+};
+
+/* Collections next to the categories in the menu and the store.
+   New Arrivals = products with "isNew": true. Sale = products whose "compareAtPriceMnt"
+   is above the price. Best Sellers = the list below, in this order (product slugs). */
+window.VALOUR_COLLECTIONS = [
+ { "slug": "new-arrivals", "name": "New Arrivals", "description": "Шинээр ирсэн хувцас хэрэглэл." },
+ { "slug": "best-sellers", "name": "Best Sellers", "description": "Хамгийн их сонгогддог хувцас хэрэглэл." },
+ { "slug": "sale", "name": "Sale", "description": "Хямдралтай үнээр санал болгож буй хувцас хэрэглэл." }
+];
+window.VALOUR_BEST_SELLERS = ["heavyweight-hoodie", "cable-knit-crewneck", "alpine-shell-jacket", "baggy-denim", "pleated-wool-trouser", "boxy-logo-tee"];
