@@ -61,11 +61,11 @@
 @media (hover:none){.rbtn{display:none}}
 @media (max-width:1024px){.rail{grid-auto-columns:calc((100% - 24px) / 3.3);scroll-padding:0 28px;margin:0 -28px;padding:0 28px 6px}}
 @media (max-width:760px){.rails{padding:64px 0 56px}.rblock+.rblock{margin-top:52px}.rhead{margin-bottom:16px}.rbtn{display:none}.rall{margin-right:0}.rail{grid-auto-columns:min(64%,300px);gap:10px;scroll-padding:0 18px;margin:0 -18px;padding:0 18px 6px}.rmore{padding:18px}}
-.rails-top{padding-bottom:110px}
-.rails-cats{padding-top:110px}
+.rails-top{padding-bottom:0}
+.rails-cats{padding-top:88px}
 .rail>.card{animation:none}
 .rblock{scroll-margin-top:96px}
-@media (max-width:760px){.rails-top{padding-bottom:64px}.rails-cats{padding-top:64px}}
+@media (max-width:760px){.rails-top{padding-bottom:0}.rails-cats{padding-top:52px}}
 
 /* ================= Home: welcome note in Mongolian ================= */
 .guide{padding:120px 0;background:var(--bg-elevated);border-top:1px solid var(--border-hairline);border-bottom:1px solid var(--border-hairline)}
@@ -82,8 +82,10 @@
 .gd-c{font-size:12px;font-weight:500;font-stretch:125%;letter-spacing:.16em;text-transform:uppercase}
 .gd-d{font-family:'Roboto Flex',var(--font-sans-stack);font-size:13px;font-weight:300;color:var(--text-muted)}
 @media (hover:hover){.gd-list a:hover{padding-left:10px}.gd-list a:hover .gd-c{color:var(--text-primary)}}
+/* longer category lines: below 1280px they sit under the name instead of beside it */
+@media (max-width:1279px){.gd-list a{grid-template-columns:44px minmax(0,1fr);row-gap:7px}.gd-d{grid-column:2}}
 @media (max-width:900px){.gd{grid-template-columns:minmax(0,1fr);gap:30px}.gd-body{justify-self:start}}
-@media (max-width:760px){.guide{padding:72px 0}.gd-title{font-size:30px}.gd-body p{font-size:15px}.gd-list{margin-top:30px}.gd-list a{grid-template-columns:36px minmax(0,1fr) auto;padding:16px 0}.gd-d{font-size:12px}}
+@media (max-width:760px){.guide{padding:72px 0}.gd-title{font-size:30px}.gd-body p{font-size:15px}.gd-list{margin-top:30px}.gd-list a{grid-template-columns:36px minmax(0,1fr);padding:16px 0}.gd-d{font-size:12px}}
 
 /* ---------- store structure: menu (step 1 categories + collections, step 2 Men/Women + types) ---------- */
 .mnav{max-height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
