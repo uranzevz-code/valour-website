@@ -218,3 +218,13 @@
 .tm .faq-q{font-family:'Roboto Flex',var(--font-sans-stack);font-weight:350}
 .tm .faq-a p{font-family:'Roboto Flex',var(--font-sans-stack);font-weight:300;line-height:1.75;color:var(--text-secondary)}
 @media (max-width:760px){.tm{padding:72px 0 64px}.tm-title{font-size:28px}}
+/* (2026-12-09, owner) FAQ and Terms: one centred column */
+.tm .faq-grid{grid-template-columns:minmax(0,1fr);justify-items:center;gap:48px}
+.tm-head{text-align:center}
+.tm-title{margin:0;font-weight:150;font-stretch:151%;font-size:clamp(26px,3.4vw,52px);letter-spacing:.06em;text-transform:uppercase}
+.tm-note{margin:18px auto 0;max-width:none}
+.tm .accs{width:100%;max-width:760px}
+.tm .faq-q{position:relative;justify-content:center;text-align:center;padding-left:36px;padding-right:36px}
+.tm .faq-q svg{position:absolute;right:0;top:50%;margin-top:-6px}
+.tm .faq-a{padding:0 36px 24px;text-align:center}
+@media (max-width:760px){.tm .faq-grid{gap:34px}.tm-title{font-size:26px;letter-spacing:.04em}.tm .faq-q{padding-left:28px;padding-right:28px}.tm .faq-a{padding:0 12px 22px}}
