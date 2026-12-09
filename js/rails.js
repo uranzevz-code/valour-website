@@ -4,9 +4,10 @@
    2. Phones and tablets: each row slides to the next piece by itself while it is on screen, and stops
       for good at the last piece. It stops as soon as the visitor touches it, and starts again a few
       seconds after they let go (unless it already reached the end).
-   Nothing moves for visitors who ask their device for reduced motion. */
+   Desktop (mouse) gets none of this. Nothing moves for visitors who ask their device for reduced motion. */
 (function () {
-  if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // owner (2026-12-09): phones and tablets only; on desktop the rows just show, with no motion
+  if (!window.matchMedia || !matchMedia('(hover: none)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var blocks = Array.prototype.slice.call(document.querySelectorAll('.rblock[data-rail]'));
   if (!blocks.length || !('IntersectionObserver' in window)) return;
 
