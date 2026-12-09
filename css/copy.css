@@ -264,21 +264,3 @@
 .rblock.rm{transition:opacity .45s ease-out}
 .rblock.rm.rw{opacity:0}
 .rblock.rn{transition:none!important}
-/* (2026-12-09) FAQ and Terms, easier for customers: three key answers at a glance, then the questions,
-   then a clear Instagram button for anything else */
-.tm .faq-grid{gap:0}
-.tm-facts{list-style:none;margin:48px 0 0;padding:0;width:100%;max-width:780px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.tm-facts li{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 14px;text-align:center}
-.tm-facts li+li{box-shadow:inset 1px 0 0 var(--border-hairline)}
-.tm-facts b{font-family:'Roboto Flex',var(--font-sans-stack);font-weight:150;font-stretch:125%;font-size:clamp(20px,2.1vw,28px);line-height:1.1;letter-spacing:.01em;color:var(--text-primary)}
-.tm-facts span{font-family:'Roboto Flex',var(--font-sans-stack);font-weight:300;font-size:12.5px;line-height:1.4;color:var(--text-muted)}
-.tm .accs{margin-top:56px!important}
-.tm-cta{width:100%;max-width:780px;margin-top:64px;padding:44px 24px;text-align:center;background:var(--bg-elevated);box-shadow:inset 0 0 0 1px var(--border-hairline);border-radius:2px}
-.tm-cta-t{margin:0;font-family:'Roboto Flex',var(--font-sans-stack);font-weight:200;font-stretch:125%;font-size:clamp(20px,1.9vw,26px);line-height:1.2;color:var(--text-primary)}
-.tm-cta-s{margin:10px 0 0;font-family:'Roboto Flex',var(--font-sans-stack);font-weight:300;font-size:14px;line-height:1.6;color:var(--text-muted)}
-.tm-btn{display:inline-flex;align-items:center;gap:12px;margin-top:26px;height:52px;padding:0 26px;border-radius:999px;background:#0E0E0E;color:#F5F5F3;font-family:'Roboto Flex',var(--font-sans-stack);font-weight:350;font-size:13.5px;letter-spacing:.04em;text-decoration:none;transition:background-color .5s var(--ease-editorial),transform .5s var(--ease-editorial)}
-.tm-btn svg{width:17px;height:17px;flex:none}
-.tm-btn .tm-arr{width:15px;height:10px;transition:transform .6s var(--ease-editorial)}
-@media (hover:hover){.tm-btn:hover{background:#2A2A2A}.tm-btn:hover .tm-arr{transform:translateX(5px)}}
-.tm-btn:active{transform:scale(.98)}
-@media (max-width:760px){.tm-facts{margin-top:36px}.tm-facts li{padding:4px 6px;gap:6px}.tm-facts b{font-size:17px}.tm-facts span{font-size:11px}.tm .accs{margin-top:40px!important}.tm-cta{margin-top:44px;padding:34px 18px}.tm-btn{height:50px;padding:0 22px}}
