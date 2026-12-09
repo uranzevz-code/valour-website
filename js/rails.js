@@ -1,6 +1,6 @@
 /* Home swipe rows (Featured + the three categories).
-   1. Slide-in: each row waits until it scrolls into view, then its title and its cards fade in while
-      rising a little, one after another (styles in copy.css). It plays once; after that nothing moves.
+   1. Show-up: each row waits until it scrolls into view, then the whole row fades in at once
+      (styles in copy.css). No movement and nothing tied to scrolling; it plays once.
    2. Phones and tablets: each row slides to the next piece by itself while it is on screen, and stops
       for good at the last piece. It stops as soon as the visitor touches it, and starts again a few
       seconds after they let go (unless it already reached the end).
@@ -10,14 +10,11 @@
   var blocks = Array.prototype.slice.call(document.querySelectorAll('.rblock[data-rail]'));
   if (!blocks.length || !('IntersectionObserver' in window)) return;
 
-  // 1. slide-in, once
+  // 1. show-up, once
   blocks.forEach(function (b) {
     b.classList.add('rn', 'rm', 'rw');      // start hidden straight away, without fading into it
     void b.offsetWidth;
     requestAnimationFrame(function () { b.classList.remove('rn'); });
-    Array.prototype.forEach.call(b.querySelectorAll('.rail > *'), function (c, k) {
-      c.style.setProperty('--d', (0.12 + Math.min(k, 6) * 0.09).toFixed(2) + 's');
-    });
   });
   var seen = new IntersectionObserver(function (en) {
     en.forEach(function (e) {
