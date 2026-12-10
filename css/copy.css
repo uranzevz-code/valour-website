@@ -299,7 +299,7 @@
 @keyframes shero-up{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 
 /* the three rings: no labels, no boxes, just thin type */
-.snav{max-width:620px;margin:22px auto 0;display:flex;flex-direction:column}
+.snav{max-width:620px;margin:22px auto 0;padding:0;border:0;display:flex;flex-direction:column;gap:4px}
 .wh{position:relative;height:30px;-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 32%,#000 68%,transparent 98%);mask-image:linear-gradient(to right,transparent 2%,#000 32%,#000 68%,transparent 98%)}
 .wh-track{display:flex;align-items:center;height:100%;padding:0 50%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none;cursor:grab;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-user-select:none;user-select:none}
 .wh-track::-webkit-scrollbar{display:none}
