@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var ANGLE = 38, DEPTH = 40;
+  var COPIES = 5, MID = 2; // the list is repeated so it loops like a ring; the middle copy is the real one
 
   window.ValourWheel = function (host, opt) {
     host.classList.add('wh');
@@ -38,19 +39,21 @@
       track.scrollTo({ left: centerOf(i), behavior: instant ? 'auto' : 'smooth' });
       queue();
     }
+    function mark(r) { btns.forEach(function (b, k) { b.setAttribute('aria-selected', k === MID * items.length + r ? 'true' : 'false'); }); }
     function settle() {
       if (drag || !btns.length) return;
-      var i = nearest();
+      var i = nearest(), n = items.length, r = i % n;
       if (Math.abs(track.scrollLeft - centerOf(i)) > 2) { go(i); return; }
-      if (i !== sel) {
-        sel = i;
-        btns.forEach(function (b, k) { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
-        if (opt.onSelect) opt.onSelect(items[i].value);
+      // resting on a copy: hop to the same item in the middle copy without any visible change
+      if (i < MID * n || i >= (MID + 1) * n) { track.scrollLeft += centerOf(MID * n + r) - centerOf(i); queue(); }
+      if (r !== sel) {
+        sel = r; mark(r);
+        if (opt.onSelect) opt.onSelect(items[r].value);
       }
     }
 
     track.addEventListener('scroll', function () { queue(); clearTimeout(settleT); settleT = setTimeout(settle, 140); }, { passive: true });
-    window.addEventListener('resize', function () { if (sel >= 0) go(sel, true); queue(); });
+    window.addEventListener('resize', function () { if (sel >= 0) go(MID * items.length + sel, true); queue(); });
 
     // mouse: drag the ring sideways (touch screens already swipe natively)
     track.addEventListener('pointerdown', function (e) {
@@ -79,8 +82,8 @@
     });
     track.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(nearest() + (e.key === 'ArrowRight' ? 1 : -1)); }
-      else if (e.key === 'Home') { e.preventDefault(); go(0); }
-      else if (e.key === 'End') { e.preventDefault(); go(btns.length - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); go(MID * items.length); }
+      else if (e.key === 'End') { e.preventDefault(); go((MID + 1) * items.length - 1); }
     });
 
     function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -94,17 +97,21 @@
         if (k !== key) {
           var first = key === null;
           key = k; items = list;
-          track.innerHTML = list.map(function (x, i) {
-            return '<button type="button" class="wh-i' + (x.dim ? ' dim' : '') + '" role="option" aria-selected="' + (i === idx) + '" tabindex="-1">' +
-              '<span>' + esc(x.label) + '</span>' + (x.count != null ? '<sup>' + x.count + '</sup>' : '') + '</button>';
-          }).join('');
+          var html = '';
+          for (var c = 0; c < COPIES; c++) {
+            html += list.map(function (x, i) {
+              return '<button type="button" class="wh-i' + (x.dim ? ' dim' : '') + '" role="option"' + (c === MID ? ' aria-selected="' + (i === idx) + '"' : ' aria-hidden="true"') + ' tabindex="-1">' +
+                '<span>' + esc(x.label) + '</span>' + (x.count != null ? '<sup>' + x.count + '</sup>' : '') + '</button>';
+            }).join('');
+          }
+          track.innerHTML = html;
           btns = Array.prototype.slice.call(track.children);
           live = -1; sel = idx;
-          go(idx, true); paint();
+          go(MID * list.length + idx, true); paint();
           if (!first) { host.classList.remove('in'); void host.offsetWidth; host.classList.add('in'); }
           return;
         }
-        if (idx !== sel) { sel = idx; btns.forEach(function (b, i) { b.setAttribute('aria-selected', i === idx ? 'true' : 'false'); }); go(idx, true); }
+        if (idx !== sel) { sel = idx; mark(idx); go(MID * items.length + idx, true); }
       },
       // no choices yet: show a quiet line instead of the ring
       hint: function (text) {
