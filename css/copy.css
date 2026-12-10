@@ -264,3 +264,19 @@
 .rblock.rm{transition:opacity .45s ease-out}
 .rblock.rm.rw{opacity:0}
 .rblock.rn{transition:none!important}
+/* (2026-12-10) FAQ and Terms motion, js/faq.js with GSAP. Plays once when the section comes into view
+   (nothing is tied to scrolling): a thin question mark draws itself behind the title, the title letters
+   rise, the top line opens from the diamond, each row's icon draws itself and its question rises, and a
+   thin "route" joins the icons with a small dot travelling down it, like an order on its way.
+   Opening a question redraws its icon and lets the answer rise line by line. */
+.tm-head{position:relative}
+.tm-qm{position:absolute;left:50%;top:-120px;width:210px;height:280px;margin-left:-105px;z-index:-1;pointer-events:none;stroke:rgba(14,14,14,.075);stroke-width:1;stroke-linecap:round}
+.tm-qm circle{fill:rgba(14,14,14,.16);stroke:none}
+.tm{position:relative;isolation:isolate}
+.tm-route{position:absolute;left:15px;top:42px;bottom:42px;width:1px;background:linear-gradient(rgba(14,14,14,.16),rgba(14,14,14,.16)) 0 0/1px 100% no-repeat;pointer-events:none;transform-origin:top}
+.tm-route i{position:absolute;left:-2px;top:0;width:5px;height:5px;border-radius:50%;background:#0E0E0E;opacity:0}
+.tm .acc-i{position:relative}
+.tm-ic{z-index:1;background:var(--bg-canvas);box-shadow:0 0 0 5px var(--bg-canvas)}
+@media (hover:hover){.tm .acc-h .tm-q>span:last-child{display:inline-block;transition:transform .7s var(--ease-editorial)}.tm .acc-h:hover .tm-q>span:last-child{transform:translateX(6px)}}
+.tm-line{position:absolute;left:0;right:0;bottom:-1px;height:1px;background:rgba(14,14,14,.16);transform-origin:left;pointer-events:none}
+@media (max-width:760px){.tm-route{left:12px;top:36px;bottom:36px}.tm-qm{width:147px;height:196px;margin-left:-73px;top:-59px}}
