@@ -591,8 +591,37 @@
   function sizeRank(s) { var i = SIZE_ORDER.indexOf(s); if (i >= 0) return i; if (!isNaN(+s)) return 100 + +s; return 1000; }
 
   function setupStore() {
-    var root = $('main .sec .wrap'); if (!root || !$('.snav', root)) return;
+    var root = $('main .sec .wrap'); if (!root || !$('.snav', root) || !window.ValourWheel) return;
     var panelOpen = null;
+    var snav = $('.snav', root), hero = $('.shero');
+    snav.innerHTML = [['01', 'Genre'], ['02', 'Gender'], ['03', 'Type']].map(function (x) {
+      return '<div class="snav-step"><div class="snav-lab mono"><span>' + x[0] + '</span>' + x[1] + '</div><div class="snav-wheel"></div></div>';
+    }).join('');
+    var slots = $$('.snav-wheel', snav);
+    var wGenre = window.ValourWheel(slots[0], { label: 'Genre', onSelect: function (v) { update({ style: v || null, collection: null, type: null }); } });
+    var wGender = window.ValourWheel(slots[1], { label: 'Men or women', onSelect: function (v) { update({ gender: v || null }); } });
+    var wType = window.ValourWheel(slots[2], { label: 'Clothing type', onSelect: function (v) { update({ type: v || null }); } });
+    var heroNow = {};
+    function paintHero(h) {
+      if (!hero) return;
+      if (h.img && h.img !== heroNow.img) {
+        var bg = $('.shero-bg', hero), im = new Image();
+        im.alt = ''; im.decoding = 'async';
+        im.onload = function () {
+          bg.appendChild(im);
+          requestAnimationFrame(function () { requestAnimationFrame(function () { im.classList.add('on'); }); });
+          setTimeout(function () { $$('img', bg).slice(0, -1).forEach(function (o) { bg.removeChild(o); }); }, 1400);
+        };
+        im.src = h.img;
+      }
+      if (h.title !== heroNow.title || h.eye !== heroNow.eye) {
+        $('.shero-eye', hero).textContent = h.eye;
+        $('.shero-t', hero).textContent = h.title;
+        var d = $('.shero-d', hero); d.textContent = h.text; if (h.mn) d.setAttribute('lang', 'mn'); else d.removeAttribute('lang');
+        var inn = $('.shero-in', hero); inn.classList.remove('swap'); void inn.offsetWidth; inn.classList.add('swap');
+      }
+      heroNow = h;
+    }
     function update(patch) {
       var cur = readParams(), next = Object.assign({}, cur, { page: 1 }, patch);
       history.pushState(null, '', location.pathname + toQuery(next));
@@ -605,44 +634,31 @@
       if (panelOpen === null) panelOpen = filterCount(e) > 0;
       document.title = (type ? type.name + ' — ' : '') + (head ? head.name : 'Shop all') + ' | VALOUR';
 
-      // breadcrumb + heading: always shows where you are, every step is a way back
-      var crumbs = $('.crumbs', root);
-      var trail = [['Home', URLS.home], ['Store', URLS.products]];
-      if (head) trail.push([head.name, shopHref({ style: e.style, collection: e.collection })]);
-      if (head && e.gender) trail.push([genderName(e.gender), shopHref({ style: e.style, collection: e.collection, gender: e.gender })]);
-      if (type) trail.push([type.name, '']);
-      if (crumbs) crumbs.innerHTML = crumbsHTML(trail, true);
-      var eyebrow = $('.two .eyebrow', root);
-      if (eyebrow) eyebrow.textContent = '(—) ' + (type ? head.name + ' · ' + genderName(e.gender) : head ? (style ? 'Category' : 'Collection') : 'The store');
-      var h1 = $('.two h1', root); if (h1) h1.textContent = type ? type.name : head ? head.name : 'Everything';
-      var lede = $('.two .lede', root);
-      if (lede) { lede.textContent = head ? (head.description || '') : 'Every piece in the store — ready stock and pre-order.'; if (head) lede.setAttribute('lang', 'mn'); else lede.removeAttribute('lang'); }
+      // title section: name + one short line over a blurred photo of the current part of the store
+      var nav0 = { style: e.style, collection: e.collection, gender: e.gender, type: e.type };
+      var first0 = P.filter(function (p) { return matchesNav(p, nav0); })[0];
+      var pic = (type || !style) && first0 && first0.colors[0] ? first0.colors[0].imageUrl : style ? style.imageUrl : (STYLES[0] || {}).imageUrl;
+      paintHero({
+        eye: type ? head.name + ' · ' + genderName(e.gender) : head ? (style ? 'Category' : 'Collection') + (e.gender ? ' · ' + genderName(e.gender) : '') : 'The store' + (e.gender ? ' · ' + genderName(e.gender) : ''),
+        title: type ? type.name : head ? head.name : 'Everything',
+        text: head ? (head.description || '') : 'Every piece in the store — ready stock and pre-order.',
+        mn: !!head, img: asset(pic)
+      });
 
-      // step 1: category or collection · step 2: Men / Women · step 3: clothing type
-      var snav = $('.snav', root);
-      var tab = function (on, label, attr, extra) { return '<button type="button" class="snav-tab' + (extra || '') + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + attr + '>' + label + '</button>'; };
+      // three steps, each a ring: genre > gender > clothing type
+      wGenre.set([{ value: '', label: 'All' }].concat(STYLES.map(function (s) { return { value: s.slug, label: s.name }; })), e.style || '');
+      wGender.set([{ value: '', label: 'All' }, { value: 'men', label: 'Men' }, { value: 'women', label: 'Women' }], e.gender || '');
       var types = style && e.gender ? typesOf(style.slug, e.gender) : [];
-      var step3 = '';
       if (types.length) {
-        step3 = '<div class="snav-row snav-types" role="group" aria-label="Clothing type">' + tab(!type, 'All<span class="snav-n">' + countNav({ style: style.slug, gender: e.gender }) + '</span>', 'data-type=""') + types.map(function (t) {
+        wType.set([{ value: '', label: 'All', count: countNav({ style: style.slug, gender: e.gender }) }].concat(types.map(function (t) {
           var n = countNav({ style: style.slug, gender: e.gender, type: t.slug });
-          return tab(type && type.slug === t.slug, esc(t.name) + '<span class="snav-n">' + n + '</span>', 'data-type="' + esc(t.slug) + '"', n ? '' : ' none');
-        }).join('') + '</div>';
-      } else if (style) {
-        step3 = '<p class="snav-hint mono muted">Choose Men or Women to see clothing types</p>';
+          return { value: t.slug, label: t.name, count: n, dim: !n };
+        })), e.type || '');
+      } else {
+        wType.hint(style ? 'Choose men or women first' : 'Choose a genre first');
       }
-      snav.innerHTML = '<div class="snav-top">' +
-        '<div class="snav-row snav-styles" role="group" aria-label="Category">' + tab(!head, 'All', 'data-style=""') + STYLES.map(function (s) { return tab(style && style.slug === s.slug, esc(s.name), 'data-style="' + esc(s.slug) + '"'); }).join('') + '</div>' +
-        (COLLECTIONS.length ? '<div class="snav-row snav-cols" role="group" aria-label="Collection">' + COLLECTIONS.map(function (c) { return tab(coll && coll.slug === c.slug, esc(c.name), 'data-coll="' + esc(c.slug) + '"'); }).join('') + '</div>' : '') +
-        '</div>' +
-        '<div class="snav-card"><div class="mono muted">' + (style ? 'Category' : coll ? 'Collection' : 'Store') + '</div><p class="snav-title">' + esc(head ? head.name : 'All styles') + '</p>' +
-        '<div class="snav-row snav-gender" role="group" aria-label="Men or women">' + tab(e.gender === null, 'All', 'data-gender=""') + tab(e.gender === 'men', 'Men', 'data-gender="men"') + tab(e.gender === 'women', 'Women', 'data-gender="women"') + '</div>' +
-        step3 + '</div>';
 
       // products in scope, then filters
-      var onType = $('.snav-types .snav-tab.on', snav); // on phones the types row scrolls sideways: keep the chosen one in view
-      if (onType && onType.parentNode.scrollWidth > onType.parentNode.clientWidth) onType.parentNode.scrollLeft = onType.offsetLeft - onType.parentNode.offsetLeft - 18;
-
       var nav = { style: e.style, collection: e.collection, gender: e.gender, type: e.type };
       var scope = P.filter(function (p) { return matchesNav(p, nav); });
       var facetScope = P.filter(function (p) { return matchesNav(p, { style: e.style, collection: e.collection }); });
