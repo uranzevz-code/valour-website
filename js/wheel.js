@@ -5,7 +5,7 @@
    Usage: var w = ValourWheel(el, { label: 'Genre', onSelect: fn }); w.set([{ value, label, count, dim }], value); w.hint('text') */
 (function () {
   'use strict';
-  var ANGLE = 62, DEPTH = 70;
+  var ANGLE = 38, DEPTH = 40;
 
   window.ValourWheel = function (host, opt) {
     host.classList.add('wh');
@@ -27,7 +27,7 @@
         var d = (b.offsetLeft + b.offsetWidth / 2 - mid) / half; // -1 … 1 across the visible width
         var a = Math.max(-1.25, Math.min(1.25, d)), ad = Math.abs(a);
         b.style.transform = 'perspective(700px) translateZ(' + (-ad * ad * DEPTH).toFixed(1) + 'px) rotateY(' + (-a * ANGLE).toFixed(2) + 'deg)';
-        b.style.opacity = Math.max(0, 1 - ad * 0.75).toFixed(3);
+        b.style.opacity = Math.max(0.35, 1 - ad * 0.55).toFixed(3);
       });
       var n = nearest();
       if (n !== live) { if (btns[live]) btns[live].classList.remove('on'); btns[n].classList.add('on'); live = n; }
