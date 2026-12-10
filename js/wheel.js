@@ -44,7 +44,25 @@
         b.style.visibility = hidden ? 'hidden' : '';
       });
       var n = nearest();
-      if (n !== live) { if (btns[live]) btns[live].classList.remove('on'); btns[n].classList.add('on'); live = n; }
+      if (n !== live) {
+        if (btns[live]) btns[live].classList.remove('on', 'tick');
+        btns[n].classList.add('on');
+        if (live >= 0 && (drag || anim)) tick(btns[n]);
+        live = n;
+      }
+    }
+    // a small "click" each time an item passes the centre: a vibration where the phone allows it (Android),
+    // the system haptic on iPhone (iOS 18+, through a hidden switch), and a tiny pop of the item everywhere
+    var hap = null;
+    function tick(b) {
+      b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick');
+      try { if (navigator.vibrate) { navigator.vibrate(6); return; } } catch (x) {}
+      if (!hap && /iP(hone|ad|od)/.test(navigator.userAgent)) {
+        hap = document.createElement('label'); hap.setAttribute('aria-hidden', 'true');
+        hap.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+        hap.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hap);
+      }
+      if (hap) hap.click();
     }
     function stop() { if (anim) cancelAnimationFrame(anim); anim = 0; }
     function animateTo(target, done) {

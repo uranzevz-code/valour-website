@@ -286,8 +286,8 @@
    inside it: Genre > Gender > Type (js/wheel.js ValourWheel, like a phone camera's mode picker). */
 .shero{position:relative;isolation:isolate;overflow:hidden;background:#121211;color:#F2F1EC;text-align:center}
 .shero-bg{position:absolute;inset:0;z-index:-2}
-.shero-bg img{position:absolute;inset:-8%;width:116%;height:116%;max-width:none;object-fit:cover;filter:blur(26px) saturate(.85) brightness(.58);transform:scale(1.04);opacity:0;transition:opacity 1.2s var(--ease-editorial),transform 2.4s var(--ease-editorial)}
-.shero-bg img.on{opacity:1;transform:scale(1)}
+.shero-bg img{position:absolute;inset:-8%;width:116%;height:116%;max-width:none;object-fit:cover;filter:blur(26px) saturate(.85) brightness(.58);opacity:0;transition:opacity .9s ease;will-change:opacity}
+.shero-bg img.on{opacity:1}
 .shero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 90% at 50% 40%,rgba(0,0,0,.02),rgba(0,0,0,.4)),linear-gradient(to bottom,rgba(0,0,0,.15),transparent 35%,rgba(0,0,0,.3))}
 .shero-in{position:relative;width:100%;padding-top:40px;padding-bottom:18px}
 .shero-eye{font-size:9px;letter-spacing:.32em;text-transform:uppercase;opacity:.6;padding-left:.32em}
@@ -328,3 +328,11 @@
 @media (prefers-reduced-motion:reduce){.shero-in.swap *,.wh.in{animation:none}.shero-bg img{transition:none}}
 .shero+.sec .lctl{margin-top:0;border-top:0}
 .shero+.sec .lres>.pgrid{margin-top:28px!important}
+
+/* ring tick: the item reaching the centre gives a tiny pop */
+.wh-i span,.wh-i sup{display:inline-block}
+.wh-i.tick span{animation:wh-tick .22s cubic-bezier(.3,1.6,.5,1)}
+@keyframes wh-tick{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:none}}
+.lres{animation:lres-in .45s ease both}
+@keyframes lres-in{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.wh-i.tick span,.lres{animation:none}}

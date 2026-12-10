@@ -596,9 +596,11 @@
     var snav = $('.snav'), hero = $('.shero');
     snav.innerHTML = '<div class="snav-wheel"></div><div class="snav-wheel"></div><div class="snav-wheel"></div>';
     var slots = $$('.snav-wheel', snav);
-    var wGenre = window.ValourWheel(slots[0], { label: 'Genre', onSelect: function (v) { update({ style: v || null, collection: null, type: null }); } });
-    var wGender = window.ValourWheel(slots[1], { label: 'Men or women', onSelect: function (v) { update({ gender: v || null }); } });
-    var wType = window.ValourWheel(slots[2], { label: 'Clothing type', onSelect: function (v) { update({ type: v || null }); } });
+    // a ring that just came to rest updates the page a moment later, so the snap itself stays smooth
+    var soon = function (patch) { requestAnimationFrame(function () { setTimeout(function () { update(patch); }, 40); }); };
+    var wGenre = window.ValourWheel(slots[0], { label: 'Genre', onSelect: function (v) { soon({ style: v || null, collection: null, type: null }); } });
+    var wGender = window.ValourWheel(slots[1], { label: 'Men or women', onSelect: function (v) { soon({ gender: v || null }); } });
+    var wType = window.ValourWheel(slots[2], { label: 'Clothing type', onSelect: function (v) { soon({ type: v || null }); } });
     var heroNow = {};
     function paintHero(h) {
       if (!hero) return;
@@ -612,11 +614,12 @@
         };
         im.src = h.img;
       }
-      if (h.title !== heroNow.title || h.eye !== heroNow.eye) {
-        $('.shero-eye', hero).textContent = h.eye;
+      // only a new genre animates the title; Men/Women/type just change the small line above it
+      if (h.eye !== heroNow.eye) $('.shero-eye', hero).textContent = h.eye;
+      if (h.title !== heroNow.title) {
         $('.shero-t', hero).textContent = h.title;
         var d = $('.shero-d', hero); d.textContent = h.text; if (h.mn) d.setAttribute('lang', 'mn'); else d.removeAttribute('lang');
-        var inn = $('.shero-in', hero); inn.classList.remove('swap'); void inn.offsetWidth; inn.classList.add('swap');
+        if (heroNow.title) { var inn = $('.shero-in', hero); inn.classList.remove('swap'); void inn.offsetWidth; inn.classList.add('swap'); }
       }
       heroNow = h;
     }
@@ -635,7 +638,7 @@
       // title section: name + one short line over a blurred photo of the current part of the store
       var nav0 = { style: e.style, collection: e.collection, gender: e.gender, type: e.type };
       var first0 = P.filter(function (p) { return matchesNav(p, nav0); })[0];
-      var pic = style ? style.imageUrl : first0 && first0.colors[0] ? first0.colors[0].imageUrl : (STYLES[0] || {}).imageUrl; // the genre's photo stays while the type changes
+      var pic = style ? style.imageUrl : P[0] && P[0].colors[0] ? P[0].colors[0].imageUrl : (STYLES[0] || {}).imageUrl; // one photo per genre: it never changes with Men/Women/type
       paintHero({
         eye: e.gender ? [genderName(e.gender), type ? type.name : ''].filter(Boolean).join(' · ') : head ? (style ? 'Category' : 'Collection') : 'The store',
         title: head ? head.name : 'Everything', // owner: the genre stays the title; the type shows in the small line above
@@ -700,6 +703,7 @@
       var lres = $('.lres', root);
       if (!lres) { lres = document.createElement('div'); lres.className = 'lres'; root.appendChild(lres); }
       lres.setAttribute('aria-busy', 'false');
+      lres.style.animation = 'none'; void lres.offsetWidth; lres.style.animation = ''; // the grid fades in softly instead of flashing
       if (facetScope.length && scope.length) {
         var n = filterCount(e);
         var chip = function (on, label, attr) { return '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + attr + '>' + label + '</button>'; };
