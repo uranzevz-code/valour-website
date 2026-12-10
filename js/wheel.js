@@ -51,18 +51,23 @@
         live = n;
       }
     }
-    // a small "click" each time an item passes the centre: a vibration where the phone allows it (Android),
-    // the system haptic on iPhone (iOS 18+, through a hidden switch), and a tiny pop of the item everywhere
-    var hap = null;
+    // a small "click" each time an item passes the centre: a vibration where the phone allows it (Android)
+    // and a tiny pop of the item everywhere.
     function tick(b) {
       b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick');
-      try { if (navigator.vibrate) { navigator.vibrate(6); return; } } catch (x) {}
-      if (!hap && /iP(hone|ad|od)/.test(navigator.userAgent)) {
-        hap = document.createElement('label'); hap.setAttribute('aria-hidden', 'true');
-        hap.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
-        hap.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hap);
-      }
-      if (hap) hap.click();
+      try { if (navigator.vibrate) navigator.vibrate(6); } catch (x) {}
+    }
+    // iPhone: Safari has no vibration, but tapping a "switch" checkbox gives the system haptic (iOS 18+).
+    // It only works straight from a touch (a tap or lifting the finger), never in the middle of a swipe.
+    var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    function iosHaptic() {
+      if (!IOS) return;
+      try {
+        var l = document.createElement('label'), c = document.createElement('input');
+        c.type = 'checkbox'; c.setAttribute('switch', ''); l.appendChild(c);
+        l.style.display = 'none'; l.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(l); l.click(); document.body.removeChild(l);
+      } catch (x) {}
     }
     function stop() { if (anim) cancelAnimationFrame(anim); anim = 0; }
     function animateTo(target, done) {
@@ -114,6 +119,7 @@
       animateTo(aim + wrap(centers[i] - aim), settle);
     }
     track.addEventListener('pointerup', endDrag);
+    track.addEventListener('touchend', function () { if (Date.now() - lastDrag < 300) iosHaptic(); });
     track.addEventListener('pointercancel', endDrag);
     track.addEventListener('lostpointercapture', endDrag);
 
@@ -127,6 +133,7 @@
 
     track.addEventListener('click', function (e) {
       var b = e.target.closest('.wh-i'); if (!b || Date.now() - lastDrag < 250) return;
+      iosHaptic();
       go(btns.indexOf(b));
     });
     track.addEventListener('keydown', function (e) {
