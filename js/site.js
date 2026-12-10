@@ -591,12 +591,10 @@
   function sizeRank(s) { var i = SIZE_ORDER.indexOf(s); if (i >= 0) return i; if (!isNaN(+s)) return 100 + +s; return 1000; }
 
   function setupStore() {
-    var root = $('main .sec .wrap'); if (!root || !$('.snav', root) || !window.ValourWheel) return;
+    var root = $('main .sec .wrap'); if (!root || !$('.snav') || !window.ValourWheel) return;
     var panelOpen = null;
-    var snav = $('.snav', root), hero = $('.shero');
-    snav.innerHTML = [['01', 'Genre'], ['02', 'Gender'], ['03', 'Type']].map(function (x) {
-      return '<div class="snav-step"><div class="snav-lab mono"><span>' + x[0] + '</span>' + x[1] + '</div><div class="snav-wheel"></div></div>';
-    }).join('');
+    var snav = $('.snav'), hero = $('.shero');
+    snav.innerHTML = '<div class="snav-wheel"></div><div class="snav-wheel"></div><div class="snav-wheel"></div>';
     var slots = $$('.snav-wheel', snav);
     var wGenre = window.ValourWheel(slots[0], { label: 'Genre', onSelect: function (v) { update({ style: v || null, collection: null, type: null }); } });
     var wGender = window.ValourWheel(slots[1], { label: 'Men or women', onSelect: function (v) { update({ gender: v || null }); } });
