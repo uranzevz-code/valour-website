@@ -635,10 +635,10 @@
       // title section: name + one short line over a blurred photo of the current part of the store
       var nav0 = { style: e.style, collection: e.collection, gender: e.gender, type: e.type };
       var first0 = P.filter(function (p) { return matchesNav(p, nav0); })[0];
-      var pic = (type || !style) && first0 && first0.colors[0] ? first0.colors[0].imageUrl : style ? style.imageUrl : (STYLES[0] || {}).imageUrl;
+      var pic = style ? style.imageUrl : first0 && first0.colors[0] ? first0.colors[0].imageUrl : (STYLES[0] || {}).imageUrl; // the genre's photo stays while the type changes
       paintHero({
-        eye: type ? head.name + ' · ' + genderName(e.gender) : head ? (style ? 'Category' : 'Collection') + (e.gender ? ' · ' + genderName(e.gender) : '') : 'The store' + (e.gender ? ' · ' + genderName(e.gender) : ''),
-        title: type ? type.name : head ? head.name : 'Everything',
+        eye: e.gender ? [genderName(e.gender), type ? type.name : ''].filter(Boolean).join(' · ') : head ? (style ? 'Category' : 'Collection') : 'The store',
+        title: head ? head.name : 'Everything', // owner: the genre stays the title; the type shows in the small line above
         text: head ? (head.description || '') : 'Every piece in the store — ready stock and pre-order.',
         mn: !!head, img: asset(pic)
       });
