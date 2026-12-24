@@ -155,7 +155,7 @@ window.VALOUR_CATALOG = {
      "id": "cmxa0giz70003l507y5owo4o2",
      "key": "blue",
      "name": {
-      "mn": "tsenher",
+      "mn": "цэнхэр",
       "en": "blue"
      },
      "hex": "#1C3DA0",
@@ -178,7 +178,7 @@ window.VALOUR_CATALOG = {
      "id": "cmxa0gizk0006l50710nw1o0x",
      "key": "black",
      "name": {
-      "mn": "har",
+      "mn": "хар",
       "en": "black"
      },
      "hex": "#1C1C1C",
