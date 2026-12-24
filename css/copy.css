@@ -83,23 +83,47 @@
 .rblock{scroll-margin-top:96px}
 @media (max-width:760px){.rails-top{padding-bottom:64px}.rails-cats{padding-top:64px}}
 
-/* ================= Home: welcome note in Mongolian ================= */
-.guide{padding:120px 0;background:var(--bg-elevated);border-top:1px solid var(--border-hairline);border-bottom:1px solid var(--border-hairline)}
-.gd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 80px;align-items:start}
-.gd-eye{margin:0;font-family:'Roboto Flex',var(--font-sans-stack);font-size:10px;font-weight:400;font-stretch:125%;letter-spacing:.22em;text-transform:uppercase;color:var(--text-muted)}
-.gd-title{margin:26px 0 0;font-family:'Roboto Flex',var(--font-sans-stack);font-size:clamp(30px,3.4vw,52px);line-height:1.12;font-weight:250;font-stretch:112%;letter-spacing:-.01em;color:var(--text-primary)}
-.gd-body{max-width:560px;justify-self:end;padding-top:8px}
-.gd-body p{margin:0;font-size:16px;line-height:1.75;color:var(--text-secondary)}
-.gd-body p+p{margin-top:18px}
-.gd-list{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--border-hairline)}
-.gd-list li{border-bottom:1px solid var(--border-hairline)}
-.gd-list a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:18px 0;transition:padding .7s var(--ease-editorial)}
-.gd-n{font-family:var(--font-mono-stack);font-size:10.5px;letter-spacing:.07em;color:var(--text-faint)}
-.gd-c{font-size:12px;font-weight:500;font-stretch:125%;letter-spacing:.16em;text-transform:uppercase}
-.gd-d{font-family:'Roboto Flex',var(--font-sans-stack);font-size:13px;font-weight:300;color:var(--text-muted)}
-@media (hover:hover){.gd-list a:hover{padding-left:10px}.gd-list a:hover .gd-c{color:var(--text-primary)}}
-@media (max-width:900px){.gd{grid-template-columns:minmax(0,1fr);gap:30px}.gd-body{justify-self:start}}
-@media (max-width:760px){.guide{padding:72px 0}.gd-title{font-size:30px}.gd-body p{font-size:15px}.gd-list{margin-top:30px}.gd-list a{grid-template-columns:36px minmax(0,1fr) auto;padding:16px 0}.gd-d{font-size:12px}}
+/* ================= Home: welcome note in Mongolian (2026-12-24: burgundy, from the tie in the Old Money photo) =================
+   One photo frame shows a close-up of the chosen category; js/guide.js switches it and plays the motion. */
+.guide{--gd-fg:#F6EDEA;--gd-dim:rgba(246,237,234,.8);--gd-hair:rgba(246,237,234,.24);padding:112px 0 120px;background:#4A111D;color:var(--gd-fg)}
+.gd-eye{margin:0;font-family:'Roboto Flex',var(--font-sans-stack);font-size:15px;font-weight:300;color:var(--gd-dim)}
+.gd-title{margin:22px 0 0;font-family:'Roboto Flex',var(--font-sans-stack);font-size:clamp(40px,6.7vw,118px);line-height:1.04;font-weight:200;font-stretch:125%;letter-spacing:-.03em}
+.gd-title>span{display:block;text-wrap:balance}
+.gd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 80px;margin-top:72px}
+.gd-frame{position:relative;min-height:580px}
+.gd-pics{position:absolute;inset:0;overflow:hidden;background:#2E0A12}
+.gd-pic{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .7s var(--ease-editorial)}
+.gd-pic.on{opacity:1}
+.gd-pic i{position:absolute;inset:0;background-repeat:no-repeat}
+/* close-ups: the jacket, the lapel and tie, the denim */
+.gd-pic[data-g="gorpcore"] i{background-size:155%;background-position:52% 42%}
+.gd-pic[data-g="old-money"] i{background-size:135%;background-position:45% 8%}
+.gd-pic[data-g="street"] i{background-size:150%;background-position:38% 28%}
+/* the photo is sewn onto the burgundy: a dashed seam, uncovered stitch by stitch by the solid thread in its mask */
+.gd-stitch{position:absolute;left:-11px;top:-11px;width:calc(100% + 22px);height:calc(100% + 22px);overflow:visible;pointer-events:none}
+.gd-seam{fill:none;stroke:#E3C6B4;stroke-width:1.6;stroke-dasharray:9 6;stroke-linecap:round}
+.gd-thread{fill:none;stroke:#fff;stroke-width:8}
+/* with motion on, js/guide.js stacks and wipes the photos itself */
+.gd-live .gd-pic{opacity:1;transition:none}
+.gd-live .gd-pic i{will-change:transform}
+.gd-w-mask{padding:.12em .04em .24em;margin:-.12em -.04em -.24em}
+.gd-list li{position:relative}
+.gd-bar{position:absolute;left:0;right:0;top:-1px;height:1px;background:#fff;transform:scaleX(0);transform-origin:0}
+.gd-body{display:flex;flex-direction:column}
+.gd-body p{margin:0;max-width:580px;font-family:'Roboto Flex',var(--font-sans-stack);font-size:17px;font-weight:300;line-height:1.75;color:var(--gd-dim)}
+.gd-body p+p{margin-top:20px;color:var(--gd-fg)}
+.gd-list{list-style:none;margin:auto 0 0;padding:48px 0 0}
+.gd-list li{border-top:1px solid var(--gd-hair)}
+.gd-list li:last-child{border-bottom:1px solid var(--gd-hair)}
+.gd-list a{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:22px 0;color:var(--gd-dim);transition:color .5s var(--ease-editorial)}
+.gd-list a.on{color:#fff}
+.gd-c{transition:font-weight .6s var(--ease-editorial);font-size:clamp(19px,1.9vw,30px);line-height:1.2;font-weight:300;font-stretch:125%;white-space:nowrap}
+.gd-list a.on .gd-c{font-weight:500}
+.gd-d{font-family:'Roboto Flex',var(--font-sans-stack);font-size:14px;font-weight:300;text-align:right}
+.gd-list a:focus-visible{outline:2px solid var(--gd-fg);outline-offset:4px}
+@media (max-width:1024px){.gd{gap:40px 44px;margin-top:56px}}
+@media (max-width:760px){.guide{padding:72px 0 76px}.gd-title{margin-top:16px;font-size:clamp(28px,10.4vw,60px);line-height:1.08}.gd{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:36px}.gd-frame{min-height:0;aspect-ratio:1}.gd-stitch{left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px)}.gd-body p{font-size:16px;line-height:1.7}.gd-list{margin-top:0;padding-top:34px}.gd-list a{padding:18px 0}.gd-d{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.gd-pic,.gd-list a,.gd-c{transition:none}}
 
 /* ---------- store structure: menu (step 1 categories + collections, step 2 Men/Women + types) ---------- */
 .mnav{max-height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
