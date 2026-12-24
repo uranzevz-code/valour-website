@@ -1,50 +1,31 @@
 /* Welcome note on the home page (GSAP, in js/vendor).
-   Entrance, once per part as it comes on screen: the title rises word by word, the photo opens and is
-   sewn onto the burgundy stitch by stitch, the text rises line by line, the category lines draw in.
-   After that the three categories take turns in the photo frame; pointing at one (or reaching it with
-   the keyboard) shows it and holds it. Same on phones and desktop.
-   Without GSAP or with reduced motion everything is simply visible and only pointing switches the photo. */
+   Entrance, once per part as it comes on screen: the title rises word by word, a seam is sewn under it
+   stitch by stitch, the text rises line by line, the category lines draw in.
+   After that the three categories light up in turn; pointing at one (or reaching it with the keyboard)
+   holds it. Same on phones and desktop.
+   Without GSAP or with reduced motion everything is simply visible and only pointing lights a category. */
 (function () {
   var sec = document.getElementById('guide');
   if (!sec) return;
   var all = function (q) { return Array.prototype.slice.call(sec.querySelectorAll(q)); };
-  var list = sec.querySelector('.gd-list'), links = all('.gd-list a'), pics = all('.gd-pic');
-  var now = 0, HOLD = 4.6;
+  var list = sec.querySelector('.gd-list'), links = all('.gd-list a');
+  var now = 0, HOLD = 3.6;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var live = !!(window.gsap && window.ScrollTrigger && window.SplitText && 'IntersectionObserver' in window) && !still;
+  var live = !!(window.gsap && window.SplitText && 'IntersectionObserver' in window) && !still;
 
-  function mark(i) {
+  function show(i) {
     now = i;
-    links.concat(pics).forEach(function (el) { el.classList.toggle('on', el.dataset.g === links[i].dataset.g); });
+    links.forEach(function (a, k) { a.classList.toggle('on', k === i); });
   }
 
   if (!live) {
     links.forEach(function (a, i) {
-      a.addEventListener('mouseenter', function () { mark(i); });
-      a.addEventListener('focus', function () { mark(i); });
+      a.addEventListener('mouseenter', function () { show(i); });
+      a.addEventListener('focus', function () { show(i); });
     });
     return;
   }
-
-  gsap.registerPlugin(ScrollTrigger, SplitText);
-  sec.classList.add('gd-live');
-  var inner = pics.map(function (p) { return p.firstElementChild; });
-  var top = 1;
-  gsap.set(pics[0], { zIndex: top });
-
-  /* ---- photo switch: the next one wipes up over the last while it settles, then keeps drifting ---- */
-  function settle(i) {
-    gsap.killTweensOf(inner[i]);
-    gsap.fromTo(inner[i], { scale: 1.3 }, { scale: 1.08, duration: 1.9, ease: 'expo.out' });
-    gsap.to(inner[i], { scale: 1, duration: 7, ease: 'none', delay: 1.9 });
-  }
-  function show(i) {
-    if (i === now) return;
-    mark(i);
-    gsap.set(pics[i], { zIndex: ++top });
-    gsap.fromTo(pics[i], { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.25, ease: 'expo.inOut', overwrite: true });
-    settle(i);
-  }
+  gsap.registerPlugin(SplitText);
 
   /* ---- turns: a line fills above the current category, then the next one takes over ---- */
   var bars = links.map(function (a) {
@@ -81,7 +62,7 @@
   new IntersectionObserver(function (en) {
     var v = en[en.length - 1].isIntersecting;
     if (v !== seen) { seen = v; turn(); }
-  }).observe(sec.querySelector('.gd'));
+  }).observe(list);
 
   /* ---- entrances ---- */
   function once(el, amount, play) {
@@ -102,36 +83,29 @@
   }
 
   var eye = sec.querySelector('.gd-eye'), title = sec.querySelector('.gd-title');
-  var frame = sec.querySelector('.gd-frame'), box = sec.querySelector('.gd-pics'), thread = sec.querySelector('.gd-thread');
+  var stitch = sec.querySelector('.gd-stitch'), thread = sec.querySelector('.gd-thread');
   var paras = all('.gd-body p'), rows = all('.gd-list li');
 
   gsap.set([eye, title].concat(paras), { autoAlpha: 0 });
-  gsap.set(box, { clipPath: 'inset(50% 0% 50% 0%)' });
   gsap.set(thread, { strokeDasharray: '1000 1000', strokeDashoffset: 1000 });
-  gsap.set(rows, { '--gd-hair': 'rgba(246,237,234,0)' });
-  gsap.set(links, { autoAlpha: 0, y: 26 });
+  gsap.set(rows, { '--gd-hair': 'rgba(245,245,243,0)' });
+  gsap.set(links, { autoAlpha: 0, y: 34 });
 
   once(title, 14, function () {
     gsap.to(eye, { autoAlpha: 1, duration: 1.4, ease: 'power2.out' });
     rise(title, 'words', { yPercent: 125, rotate: 5, transformOrigin: '0% 100%', duration: 1.7, ease: 'expo.out', stagger: 0.11 });
   });
-  once(frame, 22, function () {
-    gsap.to(box, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' });
-    settle(0);
-    gsap.to(thread, { strokeDashoffset: 0, duration: 3.4, ease: 'power1.inOut', delay: 0.9 });
-    gsap.delayedCall(1.6, function () { ready = true; turn(); });
+  once(stitch, 14, function () {
+    gsap.to(thread, { strokeDashoffset: 0, duration: 3.2, ease: 'power1.inOut', delay: 0.6 });
   });
   paras.forEach(function (p, k) {
-    once(p, 12, function () {
-      rise(p, 'lines', { yPercent: 110, opacity: 0, duration: 1.3, ease: 'expo.out', stagger: 0.09, delay: k * 0.15 });
+    once(p, 14, function () {
+      rise(p, 'lines', { yPercent: 110, opacity: 0, duration: 1.4, ease: 'expo.out', stagger: 0.11, delay: k * 0.15 });
     });
   });
-  once(list, 10, function () {
-    gsap.to(rows, { '--gd-hair': 'rgba(246,237,234,.24)', duration: 1.2, stagger: 0.12 });
-    gsap.to(links, { autoAlpha: 1, y: 0, duration: 1.3, ease: 'expo.out', stagger: 0.12, clearProps: 'transform,opacity,visibility' });
+  once(list, 14, function () {
+    gsap.to(rows, { '--gd-hair': 'rgba(245,245,243,.2)', duration: 1.2, stagger: 0.14 });
+    gsap.to(links, { autoAlpha: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: 0.14, clearProps: 'transform,opacity,visibility' });
+    gsap.delayedCall(1.2, function () { ready = true; turn(); });
   });
-
-  /* ---- depth: the photo travels a little slower than its frame ---- */
-  gsap.set(pics, { top: '-7%', bottom: '-7%' });
-  gsap.fromTo(pics, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } });
 })();
