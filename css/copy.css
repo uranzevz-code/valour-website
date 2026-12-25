@@ -364,3 +364,7 @@
    (the serif has no Cyrillic, so Latin letters and "?" would otherwise mix two fonts) */
 .auth .serif,.bempty .serif{font-family:var(--font-cyrillic),sans-serif;font-weight:300;letter-spacing:-.03em;text-wrap:balance}
 .auth .h2{font-size:clamp(42px,5vw,80px);line-height:1.02}
+
+/* Running text at the top: one font for letters, numbers and QPay, and a smaller size */
+.ann .mq{font-family:var(--font-cyrillic),sans-serif;font-size:9px;letter-spacing:.08em}
+.ann .mq span{padding:0 20px}
