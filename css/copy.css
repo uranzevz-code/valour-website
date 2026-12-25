@@ -368,3 +368,7 @@
 /* Running text at the top: one font for letters, numbers and QPay, and a smaller size */
 .ann .mq{font-family:var(--font-cyrillic),sans-serif;font-size:9px;letter-spacing:.08em}
 .ann .mq span{padding:0 20px}
+
+/* Archivo draws "&" in an unusual shape, so only that character comes from Geist (the classic "&"), everywhere */
+@font-face{font-family:"Valour Amp";font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/605ce01b664af129-s.0zr6hhvz-h9nw.woff2)format("woff2");unicode-range:U+26}
+:root{--font-sans-stack:"Valour Amp",var(--font-archivo),var(--font-cyrillic),"Helvetica Neue",Arial,sans-serif}
