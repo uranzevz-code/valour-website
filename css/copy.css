@@ -368,3 +368,7 @@
 /* Running text at the top: one font for letters, numbers and QPay, and a smaller size */
 .ann .mq{font-family:var(--font-cyrillic),sans-serif;font-size:9px;letter-spacing:.08em}
 .ann .mq span{padding:0 20px}
+
+/* Mongolian category names: one font for letters, commas and Latin names (Archivo and DM Mono have no Cyrillic) */
+.mtypes a>span:first-child,.mgt,.mback,.msall,.mcols a,.crumbs,.shero-eye,.lempty,.lempty .serif,.lempty .btn{font-family:var(--font-cyrillic),sans-serif}
+.lempty .serif{font-weight:300;letter-spacing:-.03em}
