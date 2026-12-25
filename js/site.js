@@ -603,7 +603,7 @@
     var soon = function (patch) { requestAnimationFrame(function () { setTimeout(function () { update(patch); }, 40); }); };
     var wGenre = window.ValourWheel(slots[0], { label: 'Genre', onSelect: function (v) { soon({ style: v || null, collection: null, type: null }); } });
     var wGender = window.ValourWheel(slots[1], { label: 'Men or women', onSelect: function (v) { soon({ gender: v || null }); } });
-    var wType = window.ValourWheel(slots[2], { label: 'Clothing type', onSelect: function (v) { soon({ type: v || null }); } });
+    var wType = window.ValourWheel(slots[2], { label: 'Clothing type', grip: true, onSelect: function (v) { soon({ type: v || null }); } });
     var heroNow = {};
     function paintHero(h) {
       if (!hero) return;
