@@ -3,16 +3,26 @@
    on both sides, and the ring wraps around (no item is ever shown twice).
    Swipe or drag it, click an item, scroll sideways on a trackpad, or use the arrow keys. It snaps to the
    nearest item and calls onSelect(value) once it comes to rest on a new one.
-   Usage: var w = ValourWheel(el, { label: 'Genre', onSelect: fn }); w.set([{ value, label, count, dim }], value); w.hint('text') */
+   Usage: var w = ValourWheel(el, { label: 'Genre', onSelect: fn }); w.set([{ value, label, count, dim }], value); w.hint('text')
+   opt.grip adds a ribbed grip under the ring, like the zoom ring of a camera lens: dragging it turns the ring by even
+   steps (GRIP px per item, however long the names are), and a tap on its left or right half moves one item. */
 (function () {
   'use strict';
   var GAP = 6; // extra space between items, px
+  var GRIP = 56, RIB = 7; // grip strip: finger travel per item and space between ribs, px
 
   window.ValourWheel = function (host, opt) {
     host.classList.add('wh');
     host.innerHTML = '<div class="wh-track" tabindex="0" role="listbox" aria-label="' + (opt.label || '') + '"></div><p class="wh-hint" hidden></p><span class="wh-mark" aria-hidden="true"></span>';
     var track = host.querySelector('.wh-track'), hintEl = host.querySelector('.wh-hint');
     var items = [], btns = [], centers = [], C = 0, pos = 0, sel = -1, key = null, live = -1;
+    var R = 120, grip = null, gripW = 0, gripH = 0, dpr = 1;
+    if (opt.grip) {
+      host.classList.add('has-grip');
+      grip = document.createElement('canvas');
+      grip.className = 'wh-grip'; grip.setAttribute('aria-hidden', 'true'); // the ring itself is the accessible control
+      host.parentNode.insertBefore(grip, host.nextSibling);
+    }
     var anim = 0, drag = null, lastDrag = 0, wheelT = 0;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -22,6 +32,58 @@
       var s = 0;
       centers = btns.map(function (b) { var w = b.offsetWidth + GAP; var c = s + w / 2; s += w; return c; });
       C = s;
+      R = Math.max(120, track.clientWidth / 2);
+      sizeGrip();
+    }
+    // the ring position as an item number (2.5 = halfway between items 2 and 3), and back; both keep counting past a full turn
+    function span(i) { return i + 1 < centers.length ? centers[i + 1] - centers[i] : C - centers[i] + centers[0]; }
+    function toIndex(p) {
+      var turn = Math.floor((p - centers[0]) / C), rest = p - turn * C, i = centers.length - 1;
+      while (i > 0 && centers[i] > rest) i--;
+      return turn * centers.length + i + (rest - centers[i]) / span(i);
+    }
+    function toPos(f) {
+      var n = centers.length, k = Math.floor(f), turn = Math.floor(k / n), i = k - turn * n;
+      return turn * C + centers[i] + (f - k) * span(i);
+    }
+    function sizeGrip() {
+      if (!grip) return;
+      dpr = Math.min(3, window.devicePixelRatio || 1); gripW = grip.clientWidth; gripH = grip.clientHeight;
+      grip.width = Math.round(gripW * dpr); grip.height = Math.round(gripH * dpr);
+    }
+    // the lens barrel seen slightly from above: rubber ribs that close up and darken as they turn away at both ends,
+    // and on the thin collar above them one white mark per item, which meets the fixed index line when it is chosen
+    function paintGrip() {
+      if (!grip || !gripW) return;
+      var g = grip.getContext('2d'), W = gripW, r = W / 2 * 1.03, off = btns.length ? toIndex(pos) * GRIP : 0;
+      var TOP = 9, H = 30, BOW = 5, reach = r * Math.asin(1 / 1.03), k, a, c, x, y, w;
+      function bow(px) { var q = (px - W / 2) / r; return BOW * (1 - Math.sqrt(Math.max(0, 1 - q * q))); }
+      function edge(y0) { g.beginPath(); for (var i = 0; i <= 40; i++) g.lineTo(W * i / 40, y0 + bow(W * i / 40)); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, gripH);
+      // grooves
+      edge(TOP); for (k = 40; k >= 0; k--) g.lineTo(W * k / 40, TOP + H + bow(W * k / 40));
+      g.closePath(); g.fillStyle = '#080808'; g.fill();
+      // ribs: a lit left edge and a softer face
+      for (k = Math.ceil((off - reach) / RIB); k * RIB < off + reach; k++) {
+        a = (k * RIB - off) / r; c = Math.cos(a); x = W / 2 + r * Math.sin(a); y = TOP + bow(x); w = RIB * 0.62 * c;
+        var l = Math.round(26 + 62 * c * c);
+        g.fillStyle = 'rgb(' + l + ',' + l + ',' + (l + 1) + ')'; g.fillRect(x - w / 2, y + 0.5, w, H - 1);
+        l = Math.round(40 + 112 * c * c);
+        g.fillStyle = 'rgb(' + l + ',' + l + ',' + l + ')'; g.fillRect(x - w / 2, y + 0.5, Math.min(1, w * 0.3), H - 1);
+      }
+      // light falls on the upper part of the barrel
+      var sh = g.createLinearGradient(0, TOP, 0, TOP + H + BOW);
+      sh.addColorStop(0, 'rgba(0,0,0,.45)'); sh.addColorStop(0.14, 'rgba(0,0,0,0)'); sh.addColorStop(0.5, 'rgba(0,0,0,.12)'); sh.addColorStop(1, 'rgba(0,0,0,.72)');
+      g.globalCompositeOperation = 'source-atop'; g.fillStyle = sh; g.fillRect(0, 0, W, gripH); g.globalCompositeOperation = 'source-over';
+      // thin machined rims
+      g.lineWidth = 0.75;
+      edge(TOP - 0.5); g.strokeStyle = 'rgba(255,255,255,.28)'; g.stroke();
+      edge(TOP + H + 0.5); g.strokeStyle = 'rgba(255,255,255,.12)'; g.stroke();
+      // item marks on the collar
+      if (btns.length) for (k = Math.ceil((off - reach) / GRIP); k * GRIP < off + reach; k++) {
+        a = (k * GRIP - off) / r; x = W / 2 + r * Math.sin(a);
+        g.fillStyle = 'rgba(255,255,255,' + (0.7 * Math.cos(a)).toFixed(3) + ')'; g.fillRect(x - 0.5, 3 + bow(x), 1, 4);
+      }
     }
     function nearest() {
       var best = 0, bd = Infinity;
@@ -30,7 +92,7 @@
     }
     function paint() {
       if (!btns.length) return;
-      var R = Math.max(120, track.clientWidth / 2);
+      paintGrip();
       btns.forEach(function (b, i) {
         var d = wrap(centers[i] - pos), t = d / R;
         var hidden = Math.abs(t) > 1.35;
@@ -91,37 +153,56 @@
     function go(i) { animateTo(pos + wrap(centers[i] - pos), settle); } // the short way round
     function jump(i) { stop(); pos = centers[i]; paint(); }
 
-    // drag / swipe (mouse, touch and pen); a mostly vertical move is left to the page
-    track.addEventListener('pointerdown', function (e) {
-      if (!btns.length || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      stop();
-      drag = { x: e.clientX, y: e.clientY, p: pos, moved: false, id: e.pointerId, hist: [[performance.now(), e.clientX]] };
-    });
-    track.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.moved) {
-        if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { drag = null; go(nearest()); return; }
-        if (Math.abs(dx) < 5) return;
-        drag.moved = true; track.classList.add('drag');
-        try { track.setPointerCapture(drag.id); } catch (x) {}
+    // drag / swipe the ring or its grip strip (mouse, touch and pen); a mostly vertical move is left to the page
+    function draggable(el) {
+      var isGrip = el === grip;
+      el.addEventListener('pointerdown', function (e) {
+        if (!btns.length || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        stop();
+        drag = { x: e.clientX, y: e.clientY, p: pos, moved: false, id: e.pointerId, hist: [[performance.now(), e.clientX]] };
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved) {
+          if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { drag = null; go(nearest()); return; }
+          if (Math.abs(dx) < 5) return;
+          drag.moved = true; el.classList.add('drag');
+          drag.x = e.clientX; dx = 0; // start from here, so the first few px don't jump
+          try { el.setPointerCapture(drag.id); } catch (x) {}
+        }
+        pos = isGrip ? toPos(toIndex(drag.p) - dx / GRIP) : drag.p - dx; paint();
+        drag.hist.push([performance.now(), e.clientX]); if (drag.hist.length > 6) drag.hist.shift();
+      });
+      function endDrag(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var d = drag; drag = null; el.classList.remove('drag');
+        if (!d.moved) { if (Math.abs(wrap(centers[nearest()] - pos)) > 0.5) go(nearest()); return; } // caught mid-turn: finish the snap
+        lastDrag = Date.now();
+        var h = d.hist, a = h[0], b = h[h.length - 1];
+        var v = b[0] > a[0] && performance.now() - b[0] < 80 ? (b[1] - a[1]) / (b[0] - a[0]) : 0; // px per ms; 0 if the finger rested before lifting
+        if (isGrip) { // a flick carries on a little, at most two items
+          animateTo(toPos(Math.round(toIndex(pos) - Math.max(-2, Math.min(2, v * 160 / GRIP)))), settle);
+          return;
+        }
+        var now = pos; var cap = Math.min(120, C / 5); pos = now - Math.max(-cap, Math.min(cap, v * 160)); var i = nearest(); var aim = pos; pos = now;
+        animateTo(aim + wrap(centers[i] - aim), settle);
       }
-      pos = drag.p - dx; paint();
-      drag.hist.push([performance.now(), e.clientX]); if (drag.hist.length > 6) drag.hist.shift();
-    });
-    function endDrag() {
-      if (!drag) return;
-      var d = drag; drag = null; track.classList.remove('drag');
-      if (!d.moved) return;
-      lastDrag = Date.now();
-      var h = d.hist, a = h[0], b = h[h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0; // px per ms
-      var now = pos; var cap = Math.min(120, C / 5); pos = now - Math.max(-cap, Math.min(cap, v * 160)); var i = nearest(); var aim = pos; pos = now; // a flick carries on a little
-      animateTo(aim + wrap(centers[i] - aim), settle);
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('touchend', function () { if (Date.now() - lastDrag < 300) iosHaptic(); });
+      el.addEventListener('pointercancel', endDrag);
+      el.addEventListener('lostpointercapture', endDrag);
     }
-    track.addEventListener('pointerup', endDrag);
-    track.addEventListener('touchend', function () { if (Date.now() - lastDrag < 300) iosHaptic(); });
-    track.addEventListener('pointercancel', endDrag);
-    track.addEventListener('lostpointercapture', endDrag);
+    draggable(track);
+    if (grip) {
+      draggable(grip);
+      grip.addEventListener('click', function (e) {
+        if (!btns.length || Date.now() - lastDrag < 250) return;
+        iosHaptic();
+        var n = btns.length, box = grip.getBoundingClientRect();
+        go((nearest() + (e.clientX > box.left + box.width / 2 ? 1 : n - 1)) % n);
+      });
+    }
 
     // sideways trackpad scroll
     track.addEventListener('wheel', function (e) {
@@ -142,7 +223,7 @@
       else if (e.key === 'Home') { e.preventDefault(); go(0); }
       else if (e.key === 'End') { e.preventDefault(); go(n - 1); }
     });
-    function remeasure() { if (btns.length && !anim && !drag) { measure(); jump(sel >= 0 ? sel : 0); } }
+    function remeasure() { if (!btns.length) { sizeGrip(); paintGrip(); } else if (!anim && !drag) { measure(); jump(sel >= 0 ? sel : 0); } }
     window.addEventListener('resize', remeasure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
 
@@ -151,7 +232,7 @@
     return {
       // items: [{ value, label, count, dim }]; value: the chosen one
       set: function (list, value) {
-        hintEl.hidden = true; track.hidden = false; host.classList.remove('off');
+        hintEl.hidden = true; track.hidden = false; host.classList.remove('off'); if (grip) grip.classList.remove('off');
         var k = JSON.stringify(list);
         var idx = Math.max(0, list.map(function (x) { return x.value; }).indexOf(value));
         if (k !== key) {
@@ -176,6 +257,7 @@
         key = '#hint:' + text; items = []; btns = []; centers = []; C = 0; sel = -1; live = -1;
         track.innerHTML = ''; track.hidden = true;
         hintEl.textContent = text; hintEl.hidden = false; host.classList.add('off');
+        if (grip) { grip.classList.add('off'); sizeGrip(); paintGrip(); }
         host.classList.remove('in'); void host.offsetWidth; host.classList.add('in');
       }
     };
