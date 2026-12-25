@@ -2821,50 +2821,12 @@ window.VALOUR_TYPES = {
  }
 };
 
-/* Mongolian names shown for the clothing types above. The English names stay as the keys (links and
-   products use them); change only the right-hand side to reword one. A type missing here shows in English. */
-window.VALOUR_TYPE_NAMES = {
- "Jackets & Coats": "Хүрэм, пальто",
- "Blazers & Coats": "Пиджак, пальто",
- "Jackets & Outerwear": "Куртик, гадуур хувцас",
- "Jackets & Puffers": "Хүрэм, пуховик",
- "T-Shirts & Polos": "Подволк, поло",
- "T-Shirts & Graphic Tees": "Подволк, принттэй подволк",
- "Tops & Polos": "Топ, поло",
- "Shirts & Knitwear": "Цамц, сүлжмэл",
- "Shirts & Blouses": "Цамц, блуз",
- "Knitwear & Cardigans": "Сүлжмэл, кардиган",
- "Fleece & Technical Tops": "Флис, спорт цамц",
- "Outdoor Tops & Base Layers": "Аяллын цамц, термо хувцас",
- "Long Sleeves & Hoodies": "Урт ханцуйт, худи",
- "Long Sleeves & Tops": "Урт ханцуйт, топ",
- "Hoodies & Sweatshirts": "Худи, свитшот",
- "Trousers": "Өмд",
- "Trousers & Tailored Pants": "Өмд, костюмны өмд",
- "Pants & Shorts": "Өмд, шорт",
- "Hiking Pants & Leggings": "Аяллын өмд, леггинс",
- "Outdoor Shorts": "Аяллын шорт",
- "Jeans & Sweatpants": "Жинс, спорт өмд",
- "Jeans & Denim": "Жинс, деним",
- "Sweatpants & Joggers": "Спорт өмд, жоггер",
- "Dresses & Jumpsuits": "Даашинз, комбинезон",
- "Skirts": "Юбка",
- "Skirts & Dresses": "Юбка, даашинз",
- "Shoes & Loafers": "Гутал, лофер",
- "Sneakers & Boots": "Пүүз, ботинк",
- "Bags & Backpacks": "Цүнх, үүргэвч",
- "Bags & Handbags": "Цүнх, гар цүнх",
- "Accessories": "Аксессуар",
- "Camping & Outdoor Gear": "Кемпинг, аяллын хэрэгсэл",
- "Cookware & Hydration": "Аяллын тогоо, усны сав"
-};
-
 /* Collections next to the categories in the menu and the store.
    New Arrivals = products with "isNew": true. Sale = products whose "compareAtPriceMnt"
    is above the price. Best Sellers = the list below, in this order (product slugs). */
 window.VALOUR_COLLECTIONS = [
- { "slug": "new-arrivals", "name": "Шинээр ирсэн", "description": "Шинээр ирсэн хувцас хэрэглэл." },
- { "slug": "best-sellers", "name": "Эрэлттэй", "description": "Хамгийн их сонгогддог хувцас хэрэглэл." },
- { "slug": "sale", "name": "Хямдрал", "description": "Хямдралтай үнээр санал болгож буй хувцас хэрэглэл." }
+ { "slug": "new-arrivals", "name": "New Arrivals", "description": "Шинээр ирсэн хувцас хэрэглэл." },
+ { "slug": "best-sellers", "name": "Best Sellers", "description": "Хамгийн их сонгогддог хувцас хэрэглэл." },
+ { "slug": "sale", "name": "Sale", "description": "Хямдралтай үнээр санал болгож буй хувцас хэрэглэл." }
 ];
 window.VALOUR_BEST_SELLERS = ["heavyweight-hoodie", "cable-knit-crewneck", "alpine-shell-jacket", "baggy-denim", "pleated-wool-trouser", "boxy-logo-tee"];

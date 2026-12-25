@@ -39,25 +39,23 @@
 
   function soldOut(p) { return !p.variants.some(function (v) { return v.available; }); }
   function badge(p) { return soldOut(p) ? 'Sold out' : p.availability === 'PRE_ORDER' ? 'Pre-order' : p.isNew ? 'New' : ''; }
-  function genderLabel(p) { return p.gender === 'MEN' ? 'Эрэгтэй' : p.gender === 'WOMEN' ? 'Эмэгтэй' : ''; }
+  function genderLabel(p) { return p.gender === 'MEN' ? 'Men' : p.gender === 'WOMEN' ? 'Women' : ''; }
   function variantsFor(p, colorId) {
     var vs = p.variants.filter(function (v) { return v.colorId === colorId; });
     return vs.sort(function (a, b) { return p.sizes.indexOf(a.size) - p.sizes.indexOf(b.size); });
   }
   /* ---------- store structure: category → Men / Women → clothing type, plus collections ---------- */
   var TYPES = window.VALOUR_TYPES || {};
-  var TYPE_NAMES = window.VALOUR_TYPE_NAMES || {}; // English type name → the Mongolian name shown
-  function typeName(n) { return TYPE_NAMES[n] || n; }
   var COLLECTIONS = window.VALOUR_COLLECTIONS || [];
   var BEST = window.VALOUR_BEST_SELLERS || [];
-  var GENDERS = [['men', 'Эрэгтэй'], ['women', 'Эмэгтэй']];
+  var GENDERS = [['men', 'Men'], ['women', 'Women']];
   function slugify(s) { return String(s || '').toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function styleOf(slug) { return STYLES.filter(function (s) { return s.slug === slug; })[0] || null; }
   function collectionOf(slug) { return COLLECTIONS.filter(function (c) { return c.slug === slug; })[0] || null; }
-  function genderName(g) { return g === 'men' ? 'Эрэгтэй' : g === 'women' ? 'Эмэгтэй' : ''; }
+  function genderName(g) { return g === 'men' ? 'Men' : g === 'women' ? 'Women' : ''; }
   function typesOf(style, gender) {
     var t = TYPES[style];
-    return t && gender && t[gender] ? t[gender].map(function (n) { return { slug: slugify(n), name: typeName(n) }; }) : [];
+    return t && gender && t[gender] ? t[gender].map(function (n) { return { slug: slugify(n), name: n }; }) : [];
   }
   function typeOf(style, gender, slug) { return typesOf(style, gender).filter(function (t) { return t.slug === slug; })[0] || null; }
   // a product's clothing type for men or women ("type" can differ by gender for unisex pieces)
@@ -249,10 +247,10 @@
   var mnav = menu && $('.mnav', menu);
   var CHEV = '<svg class="mgo" width="9" height="14" viewBox="0 0 9 14" fill="none" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
   var BACK = '<svg width="14" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M14 5H1M5 1L1 5l4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
-  function pieces(n) { return n + ' бараа'; }
+  function pieces(n) { return n + (n === 1 ? ' piece' : ' pieces'); }
   function firstImage(list) { var f = list.filter(function (p) { return p.colors[0] && p.colors[0].imageUrl; })[0]; return f ? f.colors[0].imageUrl : ''; }
   // desktop preview pictures next to the menu
-  var previews = [{ key: 'all', caption: 'Бүх бараа', count: pieces(P.length), img: firstImage(P.filter(function (p) { return p.isFeatured; })) || firstImage(P) }];
+  var previews = [{ key: 'all', caption: 'Shop all', count: pieces(P.length), img: firstImage(P.filter(function (p) { return p.isFeatured; })) || firstImage(P) }];
   STYLES.forEach(function (s) {
     previews.push({ key: s.slug, caption: s.name, count: pieces(countNav({ style: s.slug })), img: s.imageUrl || firstImage(P.filter(function (p) { return matchesNav(p, { style: s.slug }); })), photo: !!s.imageUrl });
   });
@@ -263,7 +261,7 @@
 
   function menuTop(enter) {
     var links = COLLECTIONS.slice(0, 2).map(function (c) { return [c.slug, c.name, shopHref({ collection: c.slug }), countNav({ collection: c.slug })]; })
-      .concat([['all', 'Бүх бараа', URLS.products, P.length]])
+      .concat([['all', 'Shop all', URLS.products, P.length]])
       .concat(COLLECTIONS.slice(2).map(function (c) { return [c.slug, c.name, shopHref({ collection: c.slug }), countNav({ collection: c.slug })]; }));
     return '<div class="mlv' + (enter ? ' enter' : '') + '">' + STYLES.map(function (s, i) {
       return '<button type="button" class="mi" style="transition-delay:0s" data-mcat="' + esc(s.slug) + '" data-prev="' + esc(s.slug) + '"><span class="mono mn">' + String(i + 1).padStart(2, '0') + '</span><span class="mt">' + esc(s.name) + '</span><span class="mono mc">(' + countNav({ style: s.slug }) + ')</span>' + CHEV + '</button>';
@@ -279,15 +277,15 @@
       return '<li><a' + (n ? '' : ' class="none"') + ' href="' + shopHref({ style: slug, gender: g, type: t.slug }) + '"><span>' + esc(t.name) + '</span><span class="mono">' + n + '</span></a></li>';
     }).join('');
     return '<div class="msub' + (enter === 'all' ? ' enter' : '') + '">' +
-      '<button type="button" class="mback mono" data-mback="1">' + BACK + '<span>Бүх ангилал</span></button>' +
+      '<button type="button" class="mback mono" data-mback="1">' + BACK + '<span>All categories</span></button>' +
       '<p class="mst">' + esc(s.name) + '</p>' +
       (s.description ? '<p class="msd" lang="mn">' + esc(s.description) + '</p>' : '') +
-      '<div class="mgen" role="group" aria-label="Эрэгтэй эсвэл эмэгтэй">' + GENDERS.map(function (x) {
+      '<div class="mgen" role="group" aria-label="Men or women">' + GENDERS.map(function (x) {
         var on = x[0] === g;
         return '<button type="button" class="mgt' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-mgen="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div>' +
-      '<ul class="mtypes' + (enter === 'list' ? ' enter' : '') + '"><li class="mall"><a href="' + shopHref({ style: slug, gender: g }) + '"><span>' + genderName(g) + ' бүх бараа</span><span class="mono">' + countNav({ style: slug, gender: g }) + '</span></a></li>' + typeRows + '</ul>' +
-      '<a class="cap lnk msall" href="' + shopHref({ style: slug }) + '">' + esc(s.name) + ' бүх бараа — эрэгтэй, эмэгтэй (' + countNav({ style: slug }) + ')</a>' +
+      '<ul class="mtypes' + (enter === 'list' ? ' enter' : '') + '"><li class="mall"><a href="' + shopHref({ style: slug, gender: g }) + '"><span>All ' + (g === 'men' ? 'men’s' : 'women’s') + ' pieces</span><span class="mono">' + countNav({ style: slug, gender: g }) + '</span></a></li>' + typeRows + '</ul>' +
+      '<a class="cap lnk msall" href="' + shopHref({ style: slug }) + '">Shop all ' + esc(s.name) + ' — men &amp; women (' + countNav({ style: slug }) + ')</a>' +
       '</div>';
   }
   function showMenuLevel(slug, focus) {
@@ -339,7 +337,7 @@
       return '<a class="lnk" href="' + shopHref({ style: s.slug }) + '">' + esc(s.name) + '</a>';
     }).join('') + COLLECTIONS.map(function (c) {
       return '<a class="lnk" href="' + shopHref({ collection: c.slug }) + '">' + esc(c.name) + '</a>';
-    }).join('') + '<a class="lnk" href="' + URLS.products + '">Бүх бараа</a>';
+    }).join('') + '<a class="lnk" href="' + URLS.products + '">Shop all</a>';
   })();
 
   document.addEventListener('keydown', function (e) {
@@ -355,7 +353,7 @@
     return P.filter(function (p) {
       var st = p.style && styleOf(p.style.slug);
       var types = p.type && typeof p.type === 'object' ? [p.type.men, p.type.women] : [p.type];
-      return [p.name.en, p.name.mn, p.slug.replace(/-/g, ' '), st && st.name].concat(types, types.map(function (t) { return t && typeName(t); })).some(function (s) { return s && s.toLowerCase().indexOf(q) >= 0; });
+      return [p.name.en, p.name.mn, p.slug.replace(/-/g, ' '), st && st.name].concat(types).some(function (s) { return s && s.toLowerCase().indexOf(q) >= 0; });
     });
   }
   function renderSearch(q) {
@@ -603,9 +601,9 @@
     var slots = $$('.snav-wheel', snav);
     // a ring that just came to rest updates the page a moment later, so the snap itself stays smooth
     var soon = function (patch) { requestAnimationFrame(function () { setTimeout(function () { update(patch); }, 40); }); };
-    var wGenre = window.ValourWheel(slots[0], { label: 'Ангилал', onSelect: function (v) { soon({ style: v || null, collection: null, type: null }); } });
-    var wGender = window.ValourWheel(slots[1], { label: 'Эрэгтэй эсвэл эмэгтэй', onSelect: function (v) { soon({ gender: v || null }); } });
-    var wType = window.ValourWheel(slots[2], { label: 'Хувцасны төрөл', onSelect: function (v) { soon({ type: v || null }); } });
+    var wGenre = window.ValourWheel(slots[0], { label: 'Genre', onSelect: function (v) { soon({ style: v || null, collection: null, type: null }); } });
+    var wGender = window.ValourWheel(slots[1], { label: 'Men or women', onSelect: function (v) { soon({ gender: v || null }); } });
+    var wType = window.ValourWheel(slots[2], { label: 'Clothing type', onSelect: function (v) { soon({ type: v || null }); } });
     var heroNow = {};
     function paintHero(h) {
       if (!hero) return;
@@ -638,30 +636,30 @@
       var style = styleOf(e.style), coll = collectionOf(e.collection);
       var head = style || coll, type = typeOf(e.style, e.gender, e.type);
       if (panelOpen === null) panelOpen = filterCount(e) > 0;
-      document.title = (type ? type.name + ' — ' : '') + (head ? head.name : 'Бүх бараа') + ' | VALOUR';
+      document.title = (type ? type.name + ' — ' : '') + (head ? head.name : 'Shop all') + ' | VALOUR';
 
       // title section: name + one short line over a blurred photo of the current part of the store
       var nav0 = { style: e.style, collection: e.collection, gender: e.gender, type: e.type };
       var first0 = P.filter(function (p) { return matchesNav(p, nav0); })[0];
       var pic = style ? style.imageUrl : P[0] && P[0].colors[0] ? P[0].colors[0].imageUrl : (STYLES[0] || {}).imageUrl; // one photo per genre: it never changes with Men/Women/type
       paintHero({
-        eye: e.gender ? [genderName(e.gender), type ? type.name : ''].filter(Boolean).join(' · ') : head ? (style ? 'Ангилал' : 'Цуглуулга') : 'Дэлгүүр',
-        title: head ? head.name : 'Бүх бараа', // owner: the genre stays the title; the type shows in the small line above
-        text: head ? (head.description || '') : 'Бэлэн болон захиалгын бүх хувцас хэрэглэл.',
-        mn: true, img: asset(pic)
+        eye: e.gender ? [genderName(e.gender), type ? type.name : ''].filter(Boolean).join(' · ') : head ? (style ? 'Category' : 'Collection') : 'The store',
+        title: head ? head.name : 'Everything', // owner: the genre stays the title; the type shows in the small line above
+        text: head ? (head.description || '') : 'Every piece in the store — ready stock and pre-order.',
+        mn: !!head, img: asset(pic)
       });
 
       // three steps, each a ring: genre > gender > clothing type
-      wGenre.set([{ value: '', label: 'Бүгд' }].concat(STYLES.map(function (s) { return { value: s.slug, label: s.name }; })), e.style || '');
-      wGender.set([{ value: '', label: 'Бүгд' }, { value: 'men', label: 'Эрэгтэй' }, { value: 'women', label: 'Эмэгтэй' }], e.gender || '');
+      wGenre.set([{ value: '', label: 'All' }].concat(STYLES.map(function (s) { return { value: s.slug, label: s.name }; })), e.style || '');
+      wGender.set([{ value: '', label: 'All' }, { value: 'men', label: 'Men' }, { value: 'women', label: 'Women' }], e.gender || '');
       var types = style && e.gender ? typesOf(style.slug, e.gender) : [];
       if (types.length) {
-        wType.set([{ value: '', label: 'Бүгд', count: countNav({ style: style.slug, gender: e.gender }) }].concat(types.map(function (t) {
+        wType.set([{ value: '', label: 'All', count: countNav({ style: style.slug, gender: e.gender }) }].concat(types.map(function (t) {
           var n = countNav({ style: style.slug, gender: e.gender, type: t.slug });
           return { value: t.slug, label: t.name, count: n, dim: !n };
         })), e.type || '');
       } else {
-        wType.hint(style ? 'Эрэгтэй, эмэгтэйгээ сонгоно уу' : 'Ангиллаа сонгоно уу');
+        wType.hint(style ? 'Choose men or women first' : 'Choose a genre first');
       }
 
       // products in scope, then filters
@@ -735,9 +733,9 @@
       // results
       if (!scope.length) {
         // an empty part of the store: say so kindly and offer the step above
-        var up = type ? ['data-type=""', head.name + ' — ' + genderName(e.gender) + ' бүх бараа']
-          : head && e.gender ? ['data-gender=""', head.name + ' бүх бараа'] : ['data-style=""', 'Бүх барааг үзэх'];
-        lres.innerHTML = '<div class="lempty" lang="mn"><p class="serif" style="margin:0;font-size:34px">Одоогоор бараа алга.</p><p class="mono muted" style="margin:12px 0 0">Энэ ангилалд удахгүй шинэ бараа ирнэ.</p><button type="button" class="btn ghost" ' + up[0] + '><span>' + esc(up[1]) + '</span></button></div>';
+        var up = type ? ['data-type=""', 'See all ' + (e.gender === 'men' ? 'men’s' : 'women’s') + ' ' + head.name]
+          : head && e.gender ? ['data-gender=""', 'See all ' + head.name] : ['data-style=""', 'See everything'];
+        lres.innerHTML = '<div class="lempty"><p class="serif" style="margin:0;font-size:34px">Nothing here yet.</p><p class="mono muted" style="margin:12px 0 0">New pieces for this part of the store are on the way.</p><button type="button" class="btn ghost" ' + up[0] + '><span>' + esc(up[1]) + '</span></button></div>';
       } else if (!shown.length) {
         lres.innerHTML = '<div style="padding:96px 0;text-align:center"><p class="serif" style="margin:0;font-size:34px">Nothing matches those filters.</p><p class="mono muted" style="margin:12px 0 0">Try removing a filter or two.</p></div>';
       } else {
@@ -800,7 +798,7 @@
     var crumbs = $('.crumbs'), st0 = p.style && styleOf(p.style.slug);
     if (crumbs && st0) {
       var g = p.gender === 'MEN' ? 'men' : p.gender === 'WOMEN' ? 'women' : null;
-      var trail = [['Нүүр', URLS.home], ['Дэлгүүр', URLS.products], [st0.name, shopHref({ style: st0.slug })]];
+      var trail = [['Home', URLS.home], ['Store', URLS.products], [st0.name, shopHref({ style: st0.slug })]];
       var ty = g && typeOf(st0.slug, g, productType(p, g));
       if (g) trail.push([genderName(g), shopHref({ style: st0.slug, gender: g })]);
       if (ty) trail.push([ty.name, shopHref({ style: st0.slug, gender: g, type: ty.slug })]);
